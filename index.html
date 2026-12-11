@@ -1,0 +1,1117 @@
+<title>DineFlow Restaurant Automation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Layout concept: dark ink bands (header, hero, kitchen) over a warm cream working surface; gold is the only accent.
+   Palette is the client's brief. Single committed look, so no dark-mode blocks. */
+:root{
+  --ink:#151E1B;--pine:#25332D;--pine-2:#33463D;--gold:#B88A4A;--gold-deep:#7C5A22;--gold-lite:#D4A968;
+  --cream:#F5F0E6;--cream-2:#EBE4D3;--card:#FFFFFF;--text:#202620;--muted:#5A645C;--line:#E2DAC7;--line-2:#CFC5AE;
+  --ok:#2A7048;--ok-bg:#E1F0E6;--warn:#8F5600;--warn-bg:#FAEACB;--bad:#A3392F;--bad-bg:#F7DEDA;--info:#245A75;--info-bg:#DCEAF1;
+  --on-dark:#F5F0E6;--on-dark-2:#A9B4AC;
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'DM Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --r:18px;--shadow:0 1px 2px rgba(21,30,27,.06),0 10px 28px rgba(21,30,27,.08);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--text);font:400 16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ink);z-index:80}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.wrap{width:100%;max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:700 12px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep)}
+.band-dark .eyebrow,.kitchen .eyebrow{color:var(--gold-lite)}
+.muted{color:var(--muted)} .small{font-size:14px} .xs{font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic-sm{width:16px;height:16px}
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:var(--ink);color:var(--on-dark);border-bottom:1px solid rgba(245,240,230,.08)}
+.topin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.logo svg{width:34px;height:34px;flex:none}
+.logo b{font:700 19px/1 var(--f-display)}
+.logo small{display:block;font-size:11px;color:var(--on-dark-2);letter-spacing:.02em;margin-top:2px}
+.navrow{order:3;width:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.navrow::-webkit-scrollbar{display:none}
+.navrow a{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:var(--on-dark-2);white-space:nowrap;transition:background .2s,color .2s}
+.navrow a:hover{color:var(--on-dark);background:rgba(245,240,230,.08)}
+.navrow a[aria-current=page]{background:var(--gold);color:#17120a;font-weight:700}
+.dot-badge{min-width:18px;height:18px;border-radius:9px;background:#E5484D;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.demo-badge{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-lite);border:1px solid rgba(212,169,104,.45);border-radius:999px;padding:5px 10px}
+@media(min-width:960px){.navrow{order:0;width:auto;margin-left:12px;flex:1}.top-r{margin-left:0}}
+/* buttons, pills, cards */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:none}
+.btn-gold{background:var(--gold);color:#17120a}.btn-gold:hover{background:#C99A58;box-shadow:0 6px 18px rgba(184,138,74,.35)}
+.btn-dark{background:var(--ink);color:var(--on-dark)}.btn-dark:hover{background:var(--pine)}
+.btn-line{border:1.5px solid var(--line-2);background:transparent}.btn-line:hover{border-color:var(--ink)}
+.btn-ghost-d{border:1.5px solid rgba(245,240,230,.3);color:var(--on-dark)}.btn-ghost-d:hover{border-color:var(--gold-lite)}
+.btn-sm{min-height:38px;padding:0 15px;font-size:14px}
+.btn-danger{background:var(--bad-bg);color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-block{width:100%}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:inline-grid;place-items:center;border:1.5px solid var(--line-2);background:#fff}
+.iconbtn:hover{border-color:var(--ink)}
+.pill{max-width:100%;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.mute{white-space:normal}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.info{background:var(--info-bg);color:var(--info)}.pill.mute{background:var(--cream-2);color:var(--muted)}
+.pill .d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.card h3{font-size:18px;margin-bottom:4px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:grid;gap:12px}
+/* forms */
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.lbl{font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;color:var(--text);width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line-2);background:#fff;min-width:0}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(184,138,74,.45);border-color:var(--gold)}
+input.invalid,select.invalid,textarea.invalid{border-color:var(--bad);background:#fff8f7}
+.err{color:var(--bad);font-size:13.5px;font-weight:500}
+.hint{font-size:13px;color:var(--muted)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--pine);flex:none;padding:0}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.chk.on{border-color:var(--gold);background:#FBF6EA}
+.chk span{flex:1;min-width:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--cream-2);padding:4px;border-radius:14px}
+.seg button{min-height:46px;border-radius:10px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(21,30,27,.14)}
+.switch{display:inline-block;width:50px;height:30px;border-radius:15px;background:#C9C1AC;position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch[aria-checked=true]{background:var(--ok)}.switch[aria-checked=true]::after{transform:translateX(20px)}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line-2);border-radius:999px;background:#fff}
+.stepper button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.stepper b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+/* hero */
+.band-dark{background:var(--ink);color:var(--on-dark)}
+.hero{padding-block:44px 56px;margin-top:0}
+.hero-grid{display:grid;gap:36px;align-items:center}
+.hero h1{font-size:clamp(38px,7.4vw,70px);line-height:1.02;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;color:var(--gold-lite)}
+.hero p.lead{font-size:clamp(16px,2.2vw,19px);color:var(--on-dark-2);max-width:56ch;margin-top:18px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-art{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3.3;max-width:100%;border:1px solid rgba(245,240,230,.12)}
+.hero-art img{width:100%;height:100%;object-fit:cover;display:block}
+.glass{position:absolute;background:rgba(21,30,27,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(245,240,230,.2);border-radius:16px;padding:12px 14px;color:var(--on-dark);font-size:13px;display:flex;gap:10px;align-items:center;max-width:78%}
+.glass b{display:block;font-size:14px}
+.glass .ico{width:34px;height:34px;border-radius:10px;background:var(--gold);color:#17120a;display:grid;place-items:center;flex:none}
+@media(min-width:900px){.hero{padding-block:72px 84px}.hero-grid{grid-template-columns:1.05fr .95fr}}
+.section{padding-block:56px}
+.section h2{font-size:clamp(28px,4.4vw,42px);margin-top:10px}
+.section .sub{color:var(--muted);max-width:62ch;margin-top:12px}
+.benefit .ico,.feat .ico{width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--gold-lite);display:grid;place-items:center;margin-bottom:14px}
+.feat{transition:transform .2s,box-shadow .2s}.feat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.flow{display:grid;gap:14px;counter-reset:s;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.flow>div{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 18px}
+.flow>div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#17120a;font-weight:800;font-size:14px;margin-bottom:12px}
+.flow h4{font-size:17px;margin-bottom:6px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:st}
+.steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:st}
+.steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;background:var(--pine);color:var(--cream);font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
+/* restaurant menu */
+.rest-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-block:20px}
+.rest-logo{width:64px;height:64px;border-radius:18px;background:var(--pine);color:var(--gold-lite);display:grid;place-items:center;flex:none;border:2px solid var(--gold)}
+.rest-logo svg{width:34px;height:34px}
+.rest-head h1{font-size:clamp(24px,5vw,34px)}
+.sticky-tools{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,100px));z-index:30;background:var(--cream);padding-block:10px;border-bottom:1px solid var(--line)}
+@media(min-width:960px){.sticky-tools{top:calc(env(safe-area-inset-top,0px) + var(--hh,58px))}}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line-2);background:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--on-dark);border-color:var(--ink)}
+.searchbox{position:relative}.searchbox .ic{position:absolute;left:14px;top:13px;color:var(--muted)}.searchbox input{padding-left:42px}
+.menu-grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:780px){.menu-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1120px){.menu-grid{grid-template-columns:repeat(3,1fr)}}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 28px;transition:box-shadow .2s,transform .2s}
+.dish:hover{box-shadow:var(--shadow)}
+.dish .ph{position:relative;width:112px;height:112px}
+.dish img{width:112px;height:112px;object-fit:cover;border-radius:14px;display:block}
+.dish.off img{filter:grayscale(1);opacity:.55}
+.dish .add{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);min-height:38px;min-width:84px;padding:0 18px;border-radius:999px;background:#fff;color:var(--pine);border:1.5px solid var(--gold);font-weight:800;box-shadow:0 3px 10px rgba(21,30,27,.14);letter-spacing:.03em;font-size:14px}
+.dish .add:hover{background:var(--gold);color:#17120a}
+.dish .add[disabled]{border-color:var(--line-2);color:var(--muted);box-shadow:none;cursor:not-allowed;background:var(--cream-2);font-size:12px;letter-spacing:0}
+.dish h3{font-size:17px;margin:6px 0 4px}
+.dish p{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dish .price{font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.vd{display:inline-grid;place-items:center;width:18px;height:18px;border:2px solid var(--ok);border-radius:4px;flex:none;vertical-align:middle}
+.vd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.vd.nv{border-color:var(--bad)}.vd.nv::after{background:var(--bad)}
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.cartbar button{pointer-events:auto;display:flex;width:100%;max-width:560px;margin:0 auto;min-height:58px;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border-radius:18px;background:var(--ink);color:var(--on-dark);font-weight:700;box-shadow:0 12px 32px rgba(21,30,27,.35);border:1.5px solid var(--gold)}
+.cartbar .tot{color:var(--gold-lite)}
+.has-cart{padding-bottom:110px}
+/* sheets */
+.scrim{position:fixed;inset:0;z-index:100;background:rgba(21,30,27,.6);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--cream);width:100%;max-width:600px;max-height:92vh;max-height:92dvh;border-radius:26px 26px 0 0;display:flex;flex-direction:column;animation:up .26s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.sheet.wide{max-width:860px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--cream)}
+.sheet-h h2{font-size:21px}
+.sheet-b{overflow-y:auto;padding:18px 20px;display:grid;gap:16px;overscroll-behavior:contain}
+.sheet-f{padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff}
+@media(min-width:760px){.scrim{align-items:center}.sheet{border-radius:26px}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.toast.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:120;background:var(--ink);color:var(--on-dark);padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(92vw,460px);font-size:14.5px;border:1px solid var(--gold);animation:up .2s}
+.line-item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line-2)}
+.bill{display:grid;gap:6px}.bill div{display:flex;justify-content:space-between;gap:12px}.bill .t{font-weight:800;font-size:18px;border-top:1.5px solid var(--ink);padding-top:10px;margin-top:4px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(23,18,10,.25);border-top-color:#17120a;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;font-size:14.5px}
+.banner.warn{background:var(--warn-bg);color:#5c3700}.banner.bad{background:var(--bad-bg);color:#6e231c}.banner.info{background:var(--info-bg);color:#15384a}.banner.ok{background:var(--ok-bg);color:#17452c}
+/* tracker */
+.track{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;margin:26px 0 8px}
+.track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;height:4px;background:var(--line);border-radius:2px}
+.track .fill{position:absolute;left:12.5%;top:21px;height:4px;background:var(--gold);border-radius:2px;transition:width .6s}
+.tstep{position:relative;text-align:center;display:grid;justify-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.tstep .b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;border:3px solid var(--line);z-index:1}
+.tstep.done .b{background:var(--gold);border-color:var(--gold);color:#17120a}
+.tstep.now .b{background:var(--ink);border-color:var(--gold);color:var(--gold-lite);box-shadow:0 0 0 6px rgba(184,138,74,.25)}
+.tstep.now,.tstep.done{color:var(--text)}
+.tstep small{font-weight:400;color:var(--muted);font-size:12px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ok)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(42,112,72,.5)}100%{box-shadow:0 0 0 10px rgba(42,112,72,0)}}
+/* kitchen */
+.kitchen{background:var(--ink);color:var(--on-dark);min-height:calc(100vh - 100px);padding-block:24px 60px}
+.kitchen h1{font-size:clamp(26px,4vw,36px)}
+.kf{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:4px}
+.kf::-webkit-scrollbar{display:none}
+.kf button{min-height:48px;padding:0 18px;border-radius:14px;background:var(--pine);color:var(--on-dark-2);font-weight:600;white-space:nowrap;display:flex;gap:8px;align-items:center;border:1.5px solid transparent}
+.kf button[aria-pressed=true]{background:var(--gold);color:#17120a;border-color:var(--gold)}
+.kf button b{background:rgba(0,0,0,.22);border-radius:9px;padding:1px 8px;font-size:13px}
+.kgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin-top:18px}
+.kcard{background:var(--pine);border:1.5px solid rgba(245,240,230,.1);border-radius:20px;padding:18px;display:grid;gap:14px;align-content:start;min-width:0}
+.kcard.new{border-color:var(--gold);animation:glow 1.6s ease-in-out 4}
+.kcard.rush{border-color:#E5484D}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(184,138,74,.22)}}
+.kcard .id{font:700 24px/1 var(--f-display)}
+.kitem{display:flex;gap:10px;align-items:flex-start;padding-block:8px;border-top:1px dashed rgba(245,240,230,.16)}
+.kitem .q{min-width:36px;height:30px;border-radius:8px;background:var(--ink);display:grid;place-items:center;font-weight:800;color:var(--gold-lite)}
+.kmod{font-size:13.5px;color:var(--gold-lite)}
+.note{background:rgba(212,169,104,.14);border:1px solid rgba(212,169,104,.4);border-radius:12px;padding:10px 12px;font-size:14px}
+.kbtn{min-height:56px;border-radius:16px;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#17120a;width:100%}
+.kbtn.cook{background:#E9B35B}.kbtn.rdy{background:#6FC08A}.kbtn.cmp{background:var(--cream);color:var(--ink)}
+.kbtn:active{transform:scale(.99)}
+.kbanner{background:var(--gold);color:#17120a;border-radius:16px;padding:14px 18px;font-weight:800;display:flex;gap:12px;align-items:center;margin-top:16px;animation:up .3s}
+.tagk{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+.tagk.red{background:#E5484D;color:#fff}.tagk.gold{background:var(--gold);color:#17120a}.tagk.org{background:#F5A524;color:#2b1a00}
+/* owner */
+.owner{display:grid;gap:20px;padding-block:22px 70px}
+@media(min-width:960px){.owner{grid-template-columns:230px minmax(0,1fr);gap:28px}}
+.owner>*{min-width:0}
+.side{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14.5px;white-space:nowrap;color:var(--muted)}
+.side a:hover{background:var(--cream-2);color:var(--text)}
+.side a[aria-current=page]{background:var(--ink);color:var(--on-dark)}
+@media(min-width:960px){.side{flex-direction:column;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,76px));align-self:start;overflow:visible}}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .v{font:700 28px/1.1 var(--f-display);margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi.hl{background:var(--ink);color:var(--on-dark);border-color:var(--ink)}.kpi.hl .l{color:var(--on-dark-2)}.kpi.hl .v{color:var(--gold-lite)}
+.charts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.ct{fill:var(--muted);font:11px var(--f-body)}.cg{stroke:var(--line);stroke-width:1}
+.legend{display:grid;gap:8px;font-size:14px}.legend div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:8px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1.5px solid var(--line-2);white-space:nowrap;background:#FBF8F1;position:sticky;top:0}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#FDFBF6}
+.sheet-tbl td,.sheet-tbl th{white-space:nowrap;padding:8px 10px;font-size:13px}
+.sheet-tbl td:nth-child(5),.sheet-tbl td:nth-child(6){white-space:normal;min-width:180px}
+@media(max-width:760px){
+  .resp thead{display:none}
+  .resp tr{display:block;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:6px 12px;background:#fff}
+  .resp td{display:flex;justify-content:space-between;gap:16px;border:0;padding:7px 0;text-align:right}
+  .resp td::before{content:attr(data-l);font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:left;flex:none}
+  .resp td>*{min-width:0}
+}
+.mrow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.mrow .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.mrow input.pr{width:96px;min-height:40px;padding:6px 10px}
+@media(max-width:560px){.mrow{grid-template-columns:56px minmax(0,1fr)}.mrow .ctl{grid-column:1/-1;justify-content:flex-start}}
+.qrbox{display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;aspect-ratio:1;width:100%;max-width:190px;margin-inline:auto}
+.qrbox img{width:100%;height:auto;display:block}
+.bubble{background:#DCF8C6;color:#1a2b1a;border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:14.5px;max-width:92%;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.chatbg{background:#EFE9DD;border-radius:16px;padding:16px;display:grid;gap:10px;border:1px solid var(--line)}
+.status-dot{display:inline-flex;gap:8px;align-items:center;font-weight:700}
+.status-dot::before{content:"";width:10px;height:10px;border-radius:50%;background:#9AA19B}
+.status-dot.ok::before{background:var(--ok)}.status-dot.warn::before{background:#E0A030}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--ink);color:#DDE6DF;padding:16px;border-radius:14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:0}
+.wf{display:grid;gap:10px}
+.wf .n{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.wf .n i{width:40px;height:40px;border-radius:10px;background:var(--pine);color:var(--gold-lite);display:grid;place-items:center;font-style:normal}
+.chain{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chain .s{background:var(--ink);color:var(--on-dark);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+.chain .a{color:var(--gold-deep)}
+.demo-step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.demo-step .nn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--f-display);background:#fff;border:2px solid var(--line-2)}
+.demo-step.done .nn{background:var(--gold);border-color:var(--gold);color:#17120a}
+.demo-layout{display:grid;gap:24px;align-items:start}
+@media(min-width:960px){.demo-layout{grid-template-columns:minmax(0,1fr) 340px}.demo-side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,76px))}}
+.footer{background:var(--ink);color:var(--on-dark-2);padding-block:36px 44px;font-size:14px}
+.gate{max-width:520px;margin:48px auto;text-align:left}
+.upiqr{background:#fff;border:2px solid var(--gold);border-radius:22px;padding:14px;width:min(100%,300px);margin-inline:auto;box-shadow:var(--shadow)}
+.upiqr img{width:100%;height:auto;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+@media(min-width:900px){.upiqr{width:340px}}
+.upiph{border:2px dashed var(--line-2);border-radius:22px;padding:28px 18px;text-align:center;color:var(--muted);width:min(100%,300px);margin-inline:auto;background:#fff}
+.amt{font:700 38px/1 var(--f-display);color:var(--gold-deep);font-variant-numeric:tabular-nums}
+.upirow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--line-2);border-radius:14px;padding:10px 12px}
+.upirow code{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<div id="app"></div>
+<script>
+'use strict';
+/* ===== helpers ===== */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fmtTime=iso=>new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+const fmtDate=iso=>new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const minsSince=iso=>Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));
+const ago=iso=>{const m=minsSince(iso);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+'h '+(m%60)+'m ago'};
+const STATUSES=['Received','Cooking','Ready','Completed'];
+const CATS=['Starters','Main Course','Chinese','Indian','Beverages','Desserts'];
+const ICONS={
+qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>',
+chef:'<path d="M5 3v7a2 2 0 0 0 2 2 2 2 0 0 0 2-2V3M7 3v18M17 3c-2 2-3 4-3 7s1 4 3 4v7"/>',
+chart:'<path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-3"/>',
+sheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/>',
+chat:'<path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.4A8 8 0 1 1 21 12z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+table:'<path d="M3 9h18M5 9v10M19 9v10M3 9l1-4h16l1 4"/>',
+truck:'<path d="M2 6h11v10H2zM13 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+bag:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',
+card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+pin:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-4-5.5"/>',
+rupee:'<path d="M7 5h11M7 9h11M7 5c6 0 8 2 8 4s-2 4-8 4l8 7"/>',
+shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+store:'<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9c0 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 4 2 4 0"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
+logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+workflow:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M6 9v3h12V9M12 12v3"/>',
+image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
+home:'<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
+};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
+
+/* ===== generated food art (stylised placeholders; owners upload real photos) ===== */
+function foodSVG(kind,c){
+  const bg='<defs><radialGradient id="g" cx="50%" cy="42%" r="78%"><stop offset="0" stop-color="#40574B"/><stop offset="1" stop-color="#151E1B"/></radialGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="330" cy="60" r="70" fill="#B88A4A" opacity=".10"/>';
+  const plate='<ellipse cx="200" cy="262" rx="124" ry="13" fill="#000" opacity=".35"/><circle cx="200" cy="148" r="116" fill="#E9E0CC"/><circle cx="200" cy="148" r="96" fill="#F8F3E7" stroke="#D8CDB4" stroke-width="3"/>';
+  let f='';
+  const dots=(n,col,cx,cy,r,s)=>{let o='';for(let i=0;i<n;i++){const a=i*2.4,d=(i*37%r);o+=`<circle cx="${cx+Math.cos(a)*d}" cy="${cy+Math.sin(a)*d*.8}" r="${s+(i%3)}" fill="${col}"/>`}return o};
+  switch(kind){
+    case 'noodles':for(let i=0;i<8;i++)f+=`<path d="M${116+i*3} ${104+i*10} q28 -26 56 0 t56 0 t56 0" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`;f+=dots(10,'#5E8C4A',200,148,60,4)+dots(6,'#B5442E',200,150,56,4);break;
+    case 'rice':f+=`<path d="M112 176q88-118 176 0z" fill="${c}"/><path d="M130 170q70-84 140 0" fill="none" stroke="#fff" opacity=".35" stroke-width="5"/>`+dots(16,'#7a5a24',200,150,60,3)+dots(5,'#5E8C4A',200,140,40,4);break;
+    case 'curry':f+=`<circle cx="200" cy="148" r="70" fill="#8a3d1b"/><circle cx="200" cy="148" r="62" fill="${c}"/><path d="M158 146q42-34 84 0" fill="none" stroke="#FFF3DC" stroke-width="7" stroke-linecap="round" opacity=".85"/>`+dots(9,'#6a3a12',200,150,42,6)+dots(6,'#5E8C4A',200,146,36,3);break;
+    case 'kebab':for(let i=0;i<4;i++)f+=`<rect x="${112+i*4}" y="${108+i*22}" width="170" height="17" rx="8" fill="${c}"/><path d="M${132+i*4} ${112+i*22}l10 8M${160+i*4} ${112+i*22}l10 8M${188+i*4} ${112+i*22}l10 8" stroke="#3d1f0c" stroke-width="3" opacity=".6"/>`;f+='<circle cx="298" cy="118" r="13" fill="#5E8C4A"/>';break;
+    case 'bread':f+=`<ellipse cx="170" cy="150" rx="62" ry="50" fill="${c}"/><ellipse cx="232" cy="150" rx="62" ry="50" fill="${c}" opacity=".92"/>`+dots(10,'#8a5a22',200,150,70,4)+dots(5,'#5E8C4A',190,146,50,2);break;
+    case 'sweet':f+=`<circle cx="200" cy="150" r="74" fill="#fff" stroke="#D8CDB4" stroke-width="4"/>`;f+=`<circle cx="176" cy="146" r="26" fill="${c}"/><circle cx="224" cy="146" r="26" fill="${c}"/><circle cx="200" cy="176" r="26" fill="${c}"/><ellipse cx="170" cy="138" rx="8" ry="5" fill="#fff" opacity=".35"/>`;break;
+    case 'cake':f+=`<rect x="140" y="118" width="120" height="58" rx="10" fill="#4a2a1a"/><circle cx="200" cy="104" r="28" fill="${c}"/><circle cx="200" cy="78" r="9" fill="#B5442E"/><path d="M140 126q30 20 60 0t60 0" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`;break;
+    case 'drink':return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">'+bg+`<path d="M150 62h100l-14 182q-1 10-12 10h-48q-11 0-12-10z" fill="${c}"/><path d="M150 62h100l-14 182q-1 10-12 10h-48q-11 0-12-10z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/><rect x="214" y="20" width="9" height="120" rx="4" fill="#fff" opacity=".85" transform="rotate(14 218 80)"/><rect x="170" y="100" width="34" height="34" rx="7" fill="#fff" opacity=".4"/><rect x="204" y="144" width="32" height="32" rx="7" fill="#fff" opacity=".3"/><ellipse cx="200" cy="268" rx="90" ry="9" fill="#000" opacity=".3"/>`+'</svg>';
+    case 'chai':return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">'+bg+`<ellipse cx="200" cy="262" rx="120" ry="12" fill="#000" opacity=".35"/><path d="M120 112h160l-14 100q-3 24-30 24h-72q-27 0-30-24z" fill="#F8F3E7"/><ellipse cx="200" cy="112" rx="80" ry="14" fill="${c}"/><path d="M280 128q40 0 36 32t-48 30" fill="none" stroke="#F8F3E7" stroke-width="12" stroke-linecap="round"/><path d="M170 80q-14-20 0-38M205 84q-14-20 0-38M240 80q-14-20 0-38" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>`+'</svg>';
+    default:f=dots(14,c,200,150,60,10);
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">'+bg+plate+f+'</svg>';
+}
+const artCache={};
+function artUri(kind,c){const k=kind+c;return artCache[k]||(artCache[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(foodSVG(kind,c)))}
+const imgOf=m=>m.img||artUri(m.kind,m.color);
+
+/* ===== seed data ===== */
+const OPTSETS={
+  chinese:['Remove capsicum|0','Extra sauce|10','Extra vegetables|20'],
+  spicy:['Less spicy|0','Extra spicy|0','No onion|0'],
+  gravy:['Less oil|0','Extra gravy|30','Jain (no onion or garlic)|0'],
+  bread:['Extra butter|10','Less oil|0'],
+  bev:['Less sugar|0','No ice|0','Extra ice|0'],
+  sweet:['Extra topping|20','Serve warm|0'],
+  kebab:['Extra mint chutney|10','Less spicy|0'],
+  none:[]
+};
+const MENU_SEED=[
+ ['Paneer Tikka','Starters',240,1,'Tandoor-grilled cottage cheese, peppers and onion with mint chutney.','kebab','#D98A3D','kebab'],
+ ['Chicken Seekh Kebab','Starters',280,0,'Minced chicken, green chilli and coriander, charred on the skewer.','kebab','#A9582B','kebab'],
+ ['Veg Crispy Corn','Starters',190,1,'Golden fried corn tossed with pepper, spring onion and chaat masala.','rice','#E8C25A','spicy'],
+ ['Hara Bhara Kebab','Starters',210,1,'Spinach, peas and potato patties with a light spiced crust.','kebab','#6E8F4C','kebab'],
+ ['Butter Naan','Main Course',50,1,'Soft tandoor bread brushed with white butter.','bread','#E9D2A0','bread'],
+ ['Garlic Naan','Main Course',65,1,'Tandoor naan topped with roasted garlic and coriander.','bread','#E4C88C','bread'],
+ ['Jeera Rice','Main Course',150,1,'Basmati tempered with cumin and ghee.','rice','#EFE0B0','none'],
+ ['Veg Thali','Main Course',260,1,'Dal, seasonal sabzi, paneer, rice, two rotis, salad and sweet.','curry','#C9783A','gravy'],
+ ['Chicken Thali','Main Course',330,0,'Chicken curry, dal, rice, two rotis, salad and sweet.','curry','#B6502A','gravy'],
+ ['Hakka Noodles','Chinese',160,1,'Wok-tossed noodles with cabbage, carrot, capsicum and soy.','noodles','#D9A441','chinese'],
+ ['Veg Manchurian','Chinese',180,1,'Crisp vegetable dumplings in a garlic-soy gravy.','curry','#7A3E1E','chinese'],
+ ['Chilli Chicken','Chinese',260,0,'Crisp chicken tossed with green chilli, onion and capsicum.','curry','#B33A22','chinese'],
+ ['Schezwan Fried Rice','Chinese',170,1,'Wok rice with schezwan sauce and crunchy vegetables.','rice','#D4A15A','chinese'],
+ ['Dal Makhani','Indian',220,1,'Black lentils slow-cooked overnight with butter and cream.','curry','#7B3F22','gravy'],
+ ['Paneer Butter Masala','Indian',280,1,'Paneer in a silky tomato, butter and cashew gravy.','curry','#D6652B','gravy'],
+ ['Butter Chicken','Indian',330,0,'Tandoori chicken in a mild tomato and butter sauce.','curry','#C4501F','gravy'],
+ ['Veg Biryani','Indian',240,1,'Basmati layered with vegetables, saffron and fried onion. Served with raita.','rice','#E2B964','spicy'],
+ ['Chicken Dum Biryani','Indian',310,0,'Slow-sealed dum biryani with marinated chicken and raita.','rice','#D49A45','spicy'],
+ ['Masala Chai','Beverages',40,1,'Assam tea simmered with ginger and cardamom.','chai','#B47A3C','bev'],
+ ['Fresh Lime Soda','Beverages',80,1,'Sweet, salted or mixed, over plenty of ice.','drink','#C8E06A','bev'],
+ ['Mango Lassi','Beverages',110,1,'Thick yogurt blended with Alphonso mango.','drink','#F2B13A','bev'],
+ ['Cold Coffee','Beverages',120,1,'Chilled coffee blended with milk and a scoop of ice cream.','drink','#9A6B45','bev'],
+ ['Virgin Mojito','Beverages',130,1,'Mint, lime and soda, lightly sweet.','drink','#7FD08A','bev'],
+ ['Gulab Jamun (2 pcs)','Desserts',90,1,'Warm milk dumplings soaked in cardamom syrup.','sweet','#6B2E17','sweet'],
+ ['Kulfi Falooda','Desserts',140,1,'Pistachio kulfi with falooda, rose syrup and basil seeds.','sweet','#E7A6B5','sweet'],
+ ['Brownie with Ice Cream','Desserts',180,1,'Warm walnut brownie with vanilla ice cream and chocolate sauce.','cake','#E9D9B5','sweet'],
+ ['Rasmalai (2 pcs)','Desserts',120,1,'Soft cheese discs in chilled saffron milk.','sweet','#F1DCA0','sweet']
+];
+function buildMenu(){return MENU_SEED.map((m,i)=>({id:'m'+(i+1),name:m[0],cat:m[1],price:m[2],veg:!!m[3],desc:m[4],kind:m[5],color:m[6],avail:!(m[0]==='Chilli Chicken'||m[0]==='Rasmalai (2 pcs)'),opts:OPTSETS[m[7]].map(s=>{const p=s.split('|');return{n:p[0],p:+p[1]}}),img:null}))}
+const DEFAULT_BRAND={name:'The Spice Garden',tagline:'North Indian · Indo-Chinese · Tandoor',location:'Pimpri, Pune, Maharashtra',phone:'+91 98000 00000',hours:'11:00 AM – 11:30 PM',open:true,tax:5,deliveryFee:30,locCheck:false,lat:18.6279,lng:73.8009,radius:150,
+  upiId:'spicegarden@upi',upiName:'The Spice Garden',upiQr:'',upiSample:false,agencyName:'DineFlow',agencyPhone:'+91 90000 00000',agencyEmail:'hello@dineflow.example'};
+const CUST=['Anita Sharma','Rahul Patil','Sneha Kulkarni','Vikram Deshmukh','Priya Nair','Amit Jadhav','Neha Gupta','Sandeep More','Pooja Joshi','Rohan Shinde','Kavita Pawar','Manoj Chavan','Divya Menon','Nikhil Bhosale','Shweta Kale','Arjun Singh','Meera Iyer','Suresh Gaikwad','Ritu Verma','Omkar Salunkhe','Tanvi Rane','Harsh Mehta','Swati Thakur','Yash Kadam','Ayesha Khan','Gaurav Mishra','Komal Bansal','Pranav Naik','Isha Agarwal','Tushar Lokhande'];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function totals(lines,type,brand){const sub=sum(lines,l=>l.unit*l.qty);const tax=Math.round(sub*brand.tax/100);const fee=type==='delivery'?brand.deliveryFee:0;return{sub,tax,fee,total:sub+tax+fee}}
+function seedState(){
+  const menu=buildMenu(),brand={...DEFAULT_BRAND},r=mulberry(2026),now=new Date();
+  const tables=[1,2,3,4,5,6,7,8,9,10].map(n=>({n,seats:n<=4?2:n<=8?4:6}));
+  const avail=menu.filter(m=>m.avail);
+  const orders=[];let num=1000;
+  const nowMin=now.getHours()*60+now.getMinutes();
+  for(let d=34;d>=0;d--){
+    const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-d);
+    const dow=day.getDay();const n=d===0?6:Math.round(((dow===0||dow===6)?15:10)+r()*5);
+    const slots=[];
+    for(let i=0;i<n;i++){
+      let m;
+      if(d===0)m=Math.max(6,nowMin-(8+i*Math.floor(26+r()*18)));
+      else m=r()<.45?720+Math.floor(r()*150):1140+Math.floor(r()*190);
+      slots.push(m)}
+    slots.sort((a,b)=>a-b);
+    slots.forEach((m,i)=>{
+      const k=1+Math.floor(r()*3),chosen=[];
+      for(let j=0;j<k;j++){const mi=avail[Math.floor(r()*r()*avail.length)];if(!chosen.find(c=>c.id===mi.id))chosen.push(mi)}
+      const lines=chosen.map(mi=>{const o=mi.opts.length&&r()<.4?[mi.opts[Math.floor(r()*mi.opts.length)]]:[];return{itemId:mi.id,name:mi.name,qty:1+Math.floor(r()*r()*3),unit:mi.price+sum(o,x=>x.p),opts:o.map(x=>x.n)}});
+      const tr=r(),type=tr<.62?'dine-in':tr<.84?'takeaway':'delivery';
+      const cu=CUST[Math.floor(r()*CUST.length)],ci=CUST.indexOf(cu);
+      const pr=r(),pay=pr<.55?'UPI':pr<.8?'Cash':'Online';
+      const ts=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,Math.min(m,1430));
+      const T=totals(lines,type,brand);
+      const live=d===0&&i>=slots.length-2;
+      const st=live?(i===slots.length-1?'Received':'Cooking'):'Completed';
+      const t0=ts.getTime();
+      const times={Received:ts.toISOString()};
+      if(st!=='Received')times.Cooking=new Date(t0+3*6e4).toISOString();
+      if(st==='Completed'){times.Ready=new Date(t0+16*6e4).toISOString();times.Completed=new Date(t0+24*6e4).toISOString()}
+      orders.push({id:'DG'+(++num),ts:ts.toISOString(),type,table:type==='dine-in'?1+Math.floor(r()*10):null,name:cu,phone:'9000000'+pad(ci+10),
+        address:type==='delivery'?'Flat '+(100+ci)+', Sector 27, Pradhikaran, Pimpri':'',pickup:type==='takeaway'?'ASAP':'',
+        items:lines,note:'',sub:T.sub,tax:T.tax,fee:T.fee,total:T.total,pay,payStatus:live?'Pending':'Paid',status:st,times,rush:false,optUpdates:true,optPromo:r()<.7})});
+  }
+  return{v:1,brand,menu,tables,orders,nextNum:num,table:null,lastOrderId:null,session:{role:null},demo:{done:{}},leads:[],
+    integ:{webhook:'',state:'none',log:[]},
+    wa:{tpl:{
+      confirm:'Hello {name}! Thank you for ordering from {restaurant}. Your order #{order} has been received. We will notify you when your food is ready.',
+      cooking:'Hi {name}, your order #{order} from {restaurant} is now being prepared.',
+      ready:'Good news {name}! Your order #{order} is ready. Please collect it or wait at your table.',
+      completed:'Thanks for dining with {restaurant}, {name}. Your order #{order} is complete. See you again soon!',
+      promo:'Hi {name}! {restaurant} has a special 10% discount for you. Visit us this week! Reply STOP to opt out.'},
+      optouts:[],campaigns:[],log:[],provider:'Meta WhatsApp Cloud API'}};
+}
+
+/* ===== state ===== */
+const KEY='dineflow.demo.v1';
+let S=null,U={};
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===1)return o}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function initU(){U={cart:[],cat:'All',q:'',modal:null,toast:null,errors:{},placing:false,locMsg:'',locOverride:false,kf:'Active',kflash:null,
+  form:{type:'dine-in',name:'',phone:'',pickup:'ASAP',address:'',pay:'UPI',note:'',optUpdates:true,optPromo:false},
+  of:{q:'',date:'',status:'All',pay:'All',limit:25},trackQ:'',lead:{name:'',rest:'',phone:'',msg:''},leadErr:{},leadOk:false,
+  tester:{phone:'',tpl:'confirm'},campText:'',edit:null,cfg:null,tableNew:{n:'',seats:4}}}
+function boot(){S=load();if(!S)S=seedState();S.brand={...DEFAULT_BRAND,...S.brand};initU();U.campText=S.wa.tpl.promo;
+  try{const t=+new URLSearchParams(location.search).get('table');if(t>0&&S.tables.find(x=>x.n===t)){S.table=t;if(!location.hash)location.hash='menu'}}catch(e){}
+  save()}
+
+/* ===== domain logic ===== */
+const orderQty=o=>sum(o.items,i=>i.qty);
+const todayKey=()=>dkey(new Date());
+const todays=()=>S.orders.filter(o=>dkey(new Date(o.ts))===todayKey());
+const findOrder=id=>S.orders.find(o=>o.id===id);
+function fill(tpl,o){return tpl.replace(/\{name\}/g,o?o.name.split(' ')[0]:'there').replace(/\{order\}/g,o?o.id.replace('DG',''):'1025').replace(/\{restaurant\}/g,S.brand.name)}
+const payLabel=o=>o.payStatus==='Paid'?'Paid':(o.payClaim?'Awaiting verification':'Pending');
+const needsVerify=o=>o.payStatus!=='Paid'&&!!o.payClaim;
+const UPI_RE=/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/;
+function waLog(order,type,text){if(!order.optUpdates||S.wa.optouts.includes(order.phone))return;
+  S.wa.log.unshift({ts:new Date().toISOString(),to:order.phone,type,text,res:'Simulated. WhatsApp is not connected, nothing was sent.'});S.wa.log=S.wa.log.slice(0,40)}
+function emit(event,payload){
+  const e={ts:new Date().toISOString(),event,id:payload.id||'',res:''};
+  const u=S.integ.webhook;
+  if(!u){e.res='Demo mode: not sent (no n8n webhook configured).'}
+  else{e.res='Posting to webhook…';
+    fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,data:payload})})
+      .then(r=>{e.res=r.ok?'Webhook accepted the event (HTTP '+r.status+').':'Webhook returned HTTP '+r.status+'.';save();render()})
+      .catch(()=>{e.res='Could not reach the webhook (blocked, offline or CORS). Delivery not confirmed.';save();render()})}
+  S.integ.log.unshift(e);S.integ.log=S.integ.log.slice(0,40)}
+function orderPayload(o){return{id:o.id,date:dkey(new Date(o.ts)),time:fmtTime(o.ts),table:o.table,type:o.type,customer:{name:o.name,phone:'+91'+o.phone},items:o.items.map(i=>({name:i.name,qty:i.qty,customisations:i.opts})),total:o.total,payment:{method:o.pay,status:o.payStatus},status:o.status}}
+function advance(id){const o=findOrder(id);if(!o)return;const i=STATUSES.indexOf(o.status);if(i>=3)return;
+  o.status=STATUSES[i+1];o.times[o.status]=new Date().toISOString();
+  emit('order.status_changed',orderPayload(o));
+  const k={Cooking:'cooking',Ready:'ready',Completed:'completed'}[o.status];waLog(o,'Status update: '+o.status,fill(S.wa.tpl[k],o));
+  save();toast('Order '+o.id+' is now '+o.status+'. The customer tracker updates automatically.');render()}
+function cartLines(){return U.cart.map(c=>({itemId:c.itemId,name:c.name,qty:c.qty,unit:c.price+sum(c.opts,o=>o.p),opts:c.opts.map(o=>o.n)}))}
+function cartTotals(){return totals(cartLines(),U.form.type,S.brand)}
+function csvRows(list){
+  const head=['Date','Time','Order Number','Table Number','Items','Customisations','Quantity','Total Amount','Order Type','Payment Status','Customer Phone'];
+  const typ={'dine-in':'Dine-in',takeaway:'Takeaway',delivery:'Delivery'};
+  return [head].concat(list.map(o=>[dkey(new Date(o.ts)),fmtTime(o.ts),o.id.replace('DG','DG'),o.table||'',o.items.map(i=>i.name+' x'+i.qty).join('; '),o.items.filter(i=>i.opts.length).map(i=>i.name+': '+i.opts.join(', ')).join('; ')||'None',orderQty(o),o.total,typ[o.type],o.payStatus,'+91 '+o.phone]))}
+function toCSV(rows){return rows.map(r=>r.map(c=>{c=String(c==null?'':c);if(/^[=+\-@]/.test(c))c="'"+c;return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n')}
+function download(name,blobParts,mime){try{const b=new Blob(blobParts,{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}catch(e){}}
+function qrUrl(n){let b='';try{b=location.href.split('#')[0].split('?')[0]}catch(e){}return b+'?table='+n+'#menu'}
+function qrCanvas(text,size){if(typeof QRCode==='undefined')return null;const box=document.createElement('div');try{new QRCode(box,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M,colorDark:'#151E1B',colorLight:'#FFFFFF'})}catch(e){return null}return box.querySelector('canvas')}
+function printableQR(n){
+  const qr=qrCanvas(qrUrl(n),560);if(!qr)return null;
+  const W=800,H=1120,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#151E1B';x.fillRect(0,0,W,H);x.fillStyle='#B88A4A';x.fillRect(0,0,W,14);
+  x.textAlign='center';x.fillStyle='#D4A968';x.font='700 26px "DM Sans",system-ui,sans-serif';x.fillText('SCAN TO ORDER',W/2,96);
+  x.fillStyle='#F5F0E6';x.font='700 62px "Bricolage Grotesque",system-ui,sans-serif';x.fillText(S.brand.name,W/2,172);
+  x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(100,230,600,600,28):x.rect(100,230,600,600);x.fill();
+  x.drawImage(qr,120,250,560,560);
+  x.fillStyle='#B88A4A';x.font='700 120px "Bricolage Grotesque",system-ui,sans-serif';x.fillText('Table '+n,W/2,960);
+  x.fillStyle='#A9B4AC';x.font='500 28px "DM Sans",system-ui,sans-serif';x.fillText('Open your phone camera, point at the code and order from your seat.',W/2,1030);
+  x.fillText('Powered by DineFlow',W/2,1076);
+  return c.toDataURL('image/png')}
+function hav(a,b,c,d){const R=6371000,t=v=>v*Math.PI/180,x=t(c-a),y=t(d-b),h=Math.sin(x/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function geo(){return new Promise(res=>{if(!navigator.geolocation)return res({ok:false,why:'unavailable'});
+  navigator.geolocation.getCurrentPosition(p=>{const d=hav(p.coords.latitude,p.coords.longitude,S.brand.lat,S.brand.lng);res({ok:d<=S.brand.radius,why:'far',d})},()=>res({ok:false,why:'denied'}),{timeout:8000,maximumAge:60000})})}
+/* ===== routing, shell ===== */
+const ROUTES=['home','demo','menu','track','kitchen','owner','owner-orders','owner-menu','owner-tables','owner-sheets','owner-whatsapp','owner-brand','integrations'];
+const route=()=>{const h=(location.hash||'').replace('#','').toLowerCase();return ROUTES.includes(h)?h:'home'};
+function go(r){if(location.hash==='#'+r){render();window.scrollTo(0,0)}else location.hash=r}
+let toastT=null;
+function toast(m){U.toast=m;clearTimeout(toastT);toastT=setTimeout(()=>{U.toast=null;render()},3600)}
+const roleName={kitchen:'Kitchen staff',owner:'Owner'};
+const newCount=()=>S.orders.filter(o=>o.status==='Received').length;
+function header(r){
+  const L=[['home','Home','home'],['demo','Live demo','play'],['menu','Customer menu','qr'],['track','Order tracker','clock'],['kitchen','Kitchen','chef'],['owner','Owner','chart'],['integrations','Automation','workflow']];
+  const act=k=>r===k||(k==='owner'&&r.startsWith('owner'));
+  return `<header class="top"><div class="wrap topin">
+  <a class="logo" href="#home" aria-label="DineFlow home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#B88A4A"/><path d="M9 21c0-6 4-9 8-9h6M9 21h8c4 0 6-2 6-5M23 12l-3-3M23 12l-3 3" stroke="#151E1B" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>DineFlow</b><small>Smart Restaurant Automation</small></span></a>
+  <nav class="navrow" aria-label="Demo views">${L.map(x=>`<a href="#${x[0]}" ${act(x[0])?'aria-current="page"':''}>${ic(x[2],'ic-sm')}${x[1]}${x[0]==='kitchen'&&newCount()?`<span class="dot-badge" title="Orders waiting">${newCount()}</span>`:''}</a>`).join('')}</nav>
+  <div class="top-r"><span class="demo-badge">Demo mode</span>${S.session.role?`<button class="btn btn-ghost-d btn-sm" data-act="logout" title="Sign out of demo role">${ic('logout','ic-sm')}${roleName[S.session.role]}</button>`:''}</div>
+  </div></header>`}
+function footer(){return `<footer class="footer"><div class="wrap row between"><div><b style="color:var(--on-dark)">DineFlow</b> · Smart Restaurant Automation<br><span class="xs">Demo build. Orders and settings are saved in this browser only. Google Sheets, WhatsApp and payments are not connected.</span></div><div class="xs">${esc(S.brand.agencyName)} · ${esc(S.brand.agencyPhone)} · ${esc(S.brand.agencyEmail)}</div></div></footer>`}
+function gate(need){
+  const have=S.session.role;
+  const wrongRole=have&&need==='owner'&&have!=='owner';
+  return `<section class="wrap"><div class="card gate"><div class="row" style="gap:10px;margin-bottom:8px">${ic('lock')}<span class="eyebrow">${need==='owner'?'Owner area':'Kitchen area'}</span></div>
+  <h2 style="font-size:28px">${wrongRole?'This role cannot open the owner dashboard':'Sign in to continue'}</h2>
+  <p class="muted" style="margin-top:10px">${wrongRole?'You are signed in as Kitchen staff. Kitchen accounts can see orders and update status only. Menu, revenue and integration settings are for owners.':'This is demo access. No password is needed, so you can present without sharing real admin credentials.'}</p>
+  <div class="stack" style="margin-top:20px">
+    ${need==='kitchen'?`<button class="btn btn-gold btn-block" data-act="login" data-role="kitchen">${ic('chef')}Enter as demo kitchen staff</button>`:''}
+    <button class="btn ${need==='kitchen'?'btn-line':'btn-gold'} btn-block" data-act="login" data-role="owner">${ic('chart')}Enter as demo owner</button>
+  </div>
+  <p class="hint" style="margin-top:16px">For a real client, replace this step with email login and role rules (for example Supabase Auth with row level security). Demo access is a browser-side switch and is not a security control.</p></div></section>`}
+
+/* ===== home ===== */
+function viewHome(){
+  const d=dailySeries(7),t=todays();
+  const benefits=[['qr','Orders without mistakes','Guests choose and customise on their own phone, so the kitchen reads exactly what was ordered.'],['bell','Kitchen alerted instantly','A new order appears on the kitchen screen the moment it is placed. No shouting, no paper slips.'],['sheet','Records without data entry','Every order becomes one row in a Google Sheet, ready for the owner at closing time.'],['chat','Customers who come back','Order updates and a weekly offer on WhatsApp, only to people who agreed to receive them.']];
+  const feats=[['qr','QR digital menu','One QR per table. Photos, veg marks, sold-out status and customisation.'],['chef','Kitchen display','Big touch controls: Received, Cooking, Ready, Completed.'],['clock','Live order tracker','Guests watch progress on their phone, no refresh needed.'],['chart','Owner dashboard','Sales, popular dishes, payment mix and order history.'],['table','Menu and table control','Edit prices, hide sold-out dishes, print table QR codes.'],['sheet','Google Sheets sync','Eleven columns per order, the same format every day.'],['chat','WhatsApp messages','Confirmation, status updates and opt-in offers with STOP.'],['truck','Dine-in, takeaway, delivery','Three order types in one system and one report.']];
+  return `
+  <section class="band-dark hero"><div class="wrap hero-grid">
+    <div><span class="eyebrow">DineFlow · Smart Restaurant Automation</span>
+    <h1 style="margin-top:16px">Your Restaurant. <em>Smarter. Faster. Automated.</em></h1>
+    <p class="lead">From QR-based ordering to kitchen notifications and automated sales reports. Manage your restaurant operations in one connected system.</p>
+    <div class="cta"><a class="btn btn-gold" href="#demo">Explore Live Demo ${ic('arrow')}</a><button class="btn btn-ghost-d" data-act="scrollto" data-id="how">See How It Works</button></div>
+    <p class="xs" style="margin-top:22px;color:var(--on-dark-2)">Works on any phone browser. Guests install nothing.</p></div>
+    <div class="hero-art"><img src="${artUri('curry','#D6652B')}" alt="Illustration of a plated curry and naan">
+      <div class="glass" style="left:14px;bottom:78px"><span class="ico">${ic('bell')}</span><span><b>New order DG${S.nextNum}</b>Table ${S.table||5} · 2 items</span></div>
+      <div class="glass" style="right:14px;bottom:16px"><span class="ico">${ic('sheet')}</span><span><b>Row ready for Sheets</b>Demo mode</span></div></div>
+  </div></section>
+
+  <section class="section"><div class="wrap"><span class="eyebrow">What changes for you</span><h2>Less running around. Fewer errors. Better records.</h2>
+    <div class="grid g4" style="margin-top:28px">${benefits.map(b=>`<div class="card benefit"><div class="ico">${ic(b[0])}</div><h3>${b[1]}</h3><p class="muted small" style="margin-top:6px">${b[2]}</p></div>`).join('')}</div></div></section>
+
+  <section class="section" id="how" style="background:var(--cream-2)"><div class="wrap"><span class="eyebrow">How the system works</span><h2>From the table to the Google Sheet</h2>
+    <p class="sub">One order, five automatic steps. Every step is a real screen in this demo.</p>
+    <div class="flow" style="margin-top:28px">
+      <div><h4>Guest scans the table QR</h4><p class="muted small">The menu opens with the table number already set.</p></div>
+      <div><h4>Chooses and customises</h4><p class="muted small">Remove capsicum, extra sauce, change quantity, then submit.</p></div>
+      <div><h4>Kitchen is notified</h4><p class="muted small">The order shows on the kitchen screen with items, changes and notes.</p></div>
+      <div><h4>Saved and confirmed</h4><p class="muted small">Owner dashboard updates, a Sheet row is added, the guest gets an order number.</p></div>
+      <div><h4>Guest tracks progress</h4><p class="muted small">Received, Cooking, Ready, Completed, updated by the kitchen.</p></div></div></div></section>
+
+  <section class="section"><div class="wrap"><span class="eyebrow">Features</span><h2>Everything a busy floor needs</h2>
+    <div class="grid g4" style="margin-top:28px">${feats.map(f=>`<div class="card feat"><div class="ico">${ic(f[0])}</div><h3>${f[1]}</h3><p class="muted small" style="margin-top:6px">${f[2]}</p></div>`).join('')}</div></div></section>
+
+  <section class="section" style="background:var(--cream-2)"><div class="wrap grid g2" style="gap:24px">
+    <div class="card"><span class="eyebrow">Customer ordering process</span><h3 style="font-size:24px;margin:10px 0 16px">Simple enough for anyone</h3>
+      <ol class="steps"><li>Scan the QR on the table.</li><li>Browse, search and pick dishes.</li><li>Customise: remove an ingredient, add extra sauce.</li><li>Choose dine-in, takeaway or delivery.</li><li>Enter name and phone, then submit.</li><li>Get an order number and watch progress.</li></ol>
+      <a class="btn btn-dark btn-sm" style="margin-top:20px" href="#menu">Try the customer menu ${ic('arrow','ic-sm')}</a></div>
+    <div class="card"><span class="eyebrow">Kitchen automation process</span><h3 style="font-size:24px;margin:10px 0 16px">One screen, no paper</h3>
+      <ol class="steps"><li>New order appears with a visual alert.</li><li>Items, quantities and changes are shown clearly.</li><li>Rush and delayed orders float to the top.</li><li>Tap once to start cooking, once more when ready.</li><li>The guest tracker and WhatsApp message update.</li><li>Completed orders feed the owner's reports.</li></ol>
+      <a class="btn btn-dark btn-sm" style="margin-top:20px" href="#kitchen">Open the kitchen screen ${ic('arrow','ic-sm')}</a></div></div></section>
+
+  <section class="section"><div class="wrap"><span class="eyebrow">Owner dashboard preview</span><h2>Today at a glance</h2>
+    <div class="card" style="margin-top:24px;display:grid;gap:18px">
+      <div class="kpis"><div class="kpi"><div class="l">Orders today</div><div class="v">${t.length}</div></div><div class="kpi hl"><div class="l">Revenue today</div><div class="v">${inr(sum(t,o=>o.total))}</div></div><div class="kpi"><div class="l">Pending</div><div class="v">${S.orders.filter(o=>o.status!=='Completed').length}</div></div></div>
+      <div><div class="small muted" style="margin-bottom:6px">Daily sales, last 7 days</div>${barChart(d,{h:190})}</div>
+      <div><a class="btn btn-gold" href="#owner">Open owner dashboard ${ic('arrow')}</a></div></div></div></section>
+
+  <section class="section" id="start" style="background:var(--ink);color:var(--on-dark)"><div class="wrap grid g2" style="gap:36px;align-items:start">
+    <div><span class="eyebrow" style="color:var(--gold-lite)">Get started</span><h2 style="margin-top:10px">See it running in your restaurant</h2>
+      <p style="color:var(--on-dark-2);margin-top:14px;max-width:48ch">Tell us about your restaurant. We set up your menu, tables and QR codes, connect the automations and train your staff.</p>
+      <div class="stack" style="margin-top:22px;color:var(--on-dark-2)"><div class="row">${ic('phone')}<span>${esc(S.brand.agencyPhone)}</span></div><div class="row">${ic('send')}<span>${esc(S.brand.agencyEmail)}</span></div><div class="row">${ic('pin')}<span>Serving Pune and Pimpri-Chinchwad</span></div></div></div>
+    <div class="card" style="color:var(--text)">${leadForm()}</div></div></section>`}
+function leadForm(){
+  if(U.leadOk)return `<div class="stack"><div class="banner ok">${ic('check')}<div><b>Request saved in this demo.</b><br>To receive real leads, point this form at an n8n webhook that messages you on WhatsApp or email.</div></div><button class="btn btn-line" data-act="lead-again">Send another</button></div>`;
+  const e=U.leadErr,f=U.lead;
+  return `<form class="stack" data-act-submit="lead" novalidate>
+   <div class="field"><label for="ln">Your name</label><input id="ln" data-bind="U.lead.name" value="${esc(f.name)}" autocomplete="name" class="${e.name?'invalid':''}">${e.name?`<span class="err">${e.name}</span>`:''}</div>
+   <div class="field"><label for="lr">Restaurant name</label><input id="lr" data-bind="U.lead.rest" value="${esc(f.rest)}" class="${e.rest?'invalid':''}">${e.rest?`<span class="err">${e.rest}</span>`:''}</div>
+   <div class="field"><label for="lp">Mobile number</label><input id="lp" data-bind="U.lead.phone" value="${esc(f.phone)}" inputmode="tel" autocomplete="tel" placeholder="10-digit number" class="${e.phone?'invalid':''}">${e.phone?`<span class="err">${e.phone}</span>`:''}</div>
+   <div class="field"><label for="lm">What would you like to automate? (optional)</label><textarea id="lm" data-bind="U.lead.msg">${esc(f.msg)}</textarea></div>
+   <button class="btn btn-gold btn-block" type="submit">Request a demo visit</button></form>`}
+const p10=s=>{let d=String(s).replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d.startsWith('0'))d=d.slice(1);return d};
+const phoneOk=s=>/^[6-9]\d{9}$/.test(p10(s));
+function submitLead(){const f=U.lead,e={};if(f.name.trim().length<2)e.name='Enter your name.';if(f.rest.trim().length<2)e.rest='Enter your restaurant name.';if(!phoneOk(f.phone))e.phone='Enter a valid 10-digit mobile number.';
+  U.leadErr=e;if(!Object.keys(e).length){S.leads.push({...f,ts:new Date().toISOString()});emit('lead.created',{id:'lead',name:f.name,restaurant:f.rest,phone:p10(f.phone),message:f.msg});save();U.leadOk=true;U.lead={name:'',rest:'',phone:'',msg:''}}render()}
+
+/* ===== live demo guide ===== */
+const DEMO_STEPS=[
+ ['Open a table QR','Show the Table 5 QR below. Scanning it opens the menu with the table already set.',[['Simulate scan: Table 5','demo-scan']]],
+ ['Browse the digital menu','Categories, search, veg and non-veg marks, and a sold-out dish.',[['Open the menu','demo-go','menu']]],
+ ['Add and customise food','Open Hakka Noodles, tick Remove capsicum and Extra sauce, and add it.',[['Open the menu','demo-go','menu']]],
+ ['Place a sample order','Open the cart, enter a name and phone, place the order. Or let the demo place one for you.',[['Place a sample order for me','demo-sample'],['Open the menu','demo-go','menu']]],
+ ['Open the kitchen dashboard','Signs in as demo kitchen staff. The new order carries a NEW tag.',[['Open kitchen','demo-go','kitchen','kitchen']]],
+ ['Accept and prepare','Tap Accept and start cooking on the order card.',[['Open kitchen','demo-go','kitchen','kitchen']]],
+ ['Mark it Ready','Tap Mark ready when the food is done.',[['Open kitchen','demo-go','kitchen','kitchen']]],
+ ['Open the customer order tracker','Shows the guest view of the order.',[['Open tracker','demo-go','track']]],
+ ['Show the updated status','The tracker reflects Ready with no refresh. Keep it open on a second device or tab to show it live.',[['Open tracker','demo-go','track']]],
+ ['Open the owner dashboard','Signs in as demo owner. Revenue, orders and charts include the new order.',[['Open dashboard','demo-go','owner','owner']]],
+ ['Show the order record and analytics','Search the order, mark payment Paid, export CSV.',[['Open orders','demo-go','owner-orders','owner']]],
+ ['Show Google Sheets and WhatsApp setup','Sample sheet rows, status indicators, message previews and the weekly limit.',[['Google Sheets','demo-go','owner-sheets','owner'],['WhatsApp','demo-go','owner-whatsapp','owner']]]];
+function viewDemo(){
+  const done=S.demo.done,n=Object.keys(done).filter(k=>done[k]).length;
+  return `<section class="band-dark" style="padding-block:36px"><div class="wrap"><span class="eyebrow">Presenter mode</span><h1 style="font-size:clamp(30px,5vw,48px);margin-top:10px">Live demo walkthrough</h1><p style="color:var(--on-dark-2);margin-top:12px;max-width:60ch">Twelve steps from QR scan to Google Sheets. Each button jumps to the right screen with the right demo role.</p></div></section>
+  <section class="wrap" style="padding-block:28px 70px"><div class="demo-layout">
+   <div><div class="row between" style="margin-bottom:4px"><b>${n} of 12 steps shown</b><button class="btn btn-line btn-sm" data-act="demo-clear">Clear ticks</button></div>
+    ${DEMO_STEPS.map((s,i)=>`<div class="demo-step ${done[i]?'done':''}"><div class="nn">${done[i]?ic('check'):i+1}</div><div class="stack" style="gap:8px"><h3 style="font-size:18px">${s[0]}</h3><p class="muted small">${s[1]}</p>
+      ${i===0?`<div class="qrbox" data-qr="5" style="margin:4px 0;max-width:150px"></div>`:''}
+      <div class="row">${s[2].map(a=>`<button class="btn btn-dark btn-sm" data-act="${a[1]}" data-i="${i}" data-to="${a[2]||''}" data-role="${a[3]||''}">${a[0]}</button>`).join('')}<button class="btn btn-line btn-sm" data-act="demo-tick" data-i="${i}">${done[i]?'Untick':'Mark shown'}</button></div></div></div>`).join('')}
+   </div>
+   <aside class="demo-side stack">
+    <div class="card"><h3>Presenter tools</h3><div class="stack" style="margin-top:12px">
+      <button class="btn btn-gold btn-block" data-act="demo-sample">${ic('bolt')}Place a sample order</button>
+      <button class="btn btn-line btn-block" data-act="demo-reset">${ic('refresh')}Reset all demo data</button></div>
+      <p class="hint" style="margin-top:12px">Reset restores the sample restaurant, menu, history and settings.</p></div>
+    <div class="card"><h3>Demo access</h3><p class="muted small" style="margin:6px 0 12px">Current role: <b>${S.session.role?roleName[S.session.role]:'None (customer)'}</b></p>
+      <div class="stack"><button class="btn btn-dark btn-sm" data-act="login-stay" data-role="kitchen">Switch to kitchen</button><button class="btn btn-dark btn-sm" data-act="login-stay" data-role="owner">Switch to owner</button>${S.session.role?'<button class="btn btn-line btn-sm" data-act="logout">Sign out</button>':''}</div></div>
+    <div class="card"><h3>Two-screen tip</h3><p class="muted small" style="margin-top:6px">Open this page in two tabs of the same browser. Place an order in one and keep the kitchen in the other; it updates live. Separate phones keep separate demo data until a real backend is connected.</p></div>
+   </aside></div></section>`}
+
+/* ===== customer menu ===== */
+function menuFiltered(){const q=U.q.trim().toLowerCase();return S.menu.filter(m=>(U.cat==='All'||m.cat===U.cat)&&(!q||(m.name+' '+m.desc).toLowerCase().includes(q)))}
+function dish(m){
+  return `<article class="dish ${m.avail?'':'off'}"><div style="min-width:0"><span class="vd ${m.veg?'':'nv'}" title="${m.veg?'Vegetarian':'Non-vegetarian'}" role="img" aria-label="${m.veg?'Vegetarian':'Non-vegetarian'}"></span><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><div class="price">${inr(m.price)}${m.opts.length&&m.avail?' <span class="xs muted" style="font-weight:500">· Customisable</span>':''}</div></div>
+  <div class="ph"><img src="${imgOf(m)}" alt="${esc(m.name)}" loading="lazy"><button class="add" data-act="open-item" data-id="${m.id}" ${m.avail?'':'disabled'} aria-label="${m.avail?'Add '+esc(m.name):esc(m.name)+' is sold out'}">${m.avail?'ADD':'Sold out'}</button></div></article>`}
+function viewMenu(){
+  const b=S.brand,list=menuFiltered(),cartN=sum(U.cart,c=>c.qty),T=cartTotals();
+  const groups=U.cat==='All'?CATS:[U.cat];
+  let body='';
+  groups.forEach(g=>{const items=list.filter(m=>m.cat===g);if(items.length)body+=`<h2 style="font-size:24px;margin:28px 0 14px">${g} <span class="muted small" style="font-weight:500">${items.length}</span></h2><div class="menu-grid">${items.map(dish).join('')}</div>`});
+  if(!body)body=`<div class="card" style="margin-top:24px;text-align:center"><h3>No dishes match "${esc(U.q)}"</h3><p class="muted small" style="margin-top:6px">Try a different word or clear the search.</p><button class="btn btn-line btn-sm" style="margin-top:14px" data-act="clear-search">Clear search</button></div>`;
+  return `<div class="${cartN?'has-cart':''}"><section class="wrap"><div class="rest-head"><div class="rest-logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 27V14M16 14c-6 0-9-4-9-9 6 0 9 3 9 9zM16 18c5 0 8-3 8-8-5 0-8 3-8 8z"/></svg></div>
+   <div style="min-width:0;flex:1"><h1>${esc(b.name)}</h1><p class="muted small">${esc(b.tagline)}</p><div class="row" style="gap:8px;margin-top:8px"><span class="pill ${b.open?'ok':'bad'}"><i class="d"></i>${b.open?'Open now':'Closed'}</span><span class="xs muted">${ic('pin','ic-sm')} ${esc(b.location)}</span><span class="xs muted">${esc(b.hours)}</span></div></div></div>
+   ${!b.open?`<div class="banner bad" style="margin-bottom:12px">${ic('clock')}<div><b>We are closed right now.</b> You can browse the menu. Orders open at ${esc(b.hours.split('–')[0].trim())}.</div></div>`:''}
+   <div class="row" style="margin-bottom:12px">${S.table?`<span class="pill info">${ic('qr','ic-sm')} Table ${S.table}</span><span class="xs muted">Set from your table QR</span><button class="btn btn-line btn-sm" data-act="change-table">Change</button>`:`<span class="pill mute">No table selected</span><span class="xs muted">Scan the QR on your table for dine-in, or order takeaway or delivery.</span><button class="btn btn-line btn-sm" data-act="change-table">Pick table</button>`}</div></section>
+  <div class="sticky-tools"><div class="wrap stack" style="gap:10px"><div class="searchbox">${ic('search')}<input id="menuQ" type="search" data-bind="U.q" data-rerender value="${esc(U.q)}" placeholder="Search dishes" aria-label="Search the menu"></div>
+   <div class="chips" role="group" aria-label="Menu categories">${['All'].concat(CATS).map(c=>`<button class="chip" data-act="cat" data-c="${c}" aria-pressed="${U.cat===c}">${c}</button>`).join('')}</div></div></div>
+  <section class="wrap" style="padding-bottom:30px">${body}
+   <p class="hint" style="margin-top:28px">Prices include GST at checkout. Tell your server about allergies before ordering.</p></section></div>
+  ${cartN?`<div class="cartbar"><button data-act="open-cart"><span class="row" style="gap:10px">${ic('bag')}<span>${cartN} item${cartN>1?'s':''}</span></span><span class="row" style="gap:10px"><span class="tot num">${inr(T.sub)}</span>View cart ${ic('arrow','ic-sm')}</span></button></div>`:''}`}
+function itemSheet(){
+  const sh=U.item,m=S.menu.find(x=>x.id===sh.id);if(!m)return'';
+  const extra=sum(m.opts.filter(o=>sh.sel.includes(o.n)),o=>o.p),unit=m.price+extra;
+  return `<div class="scrim" data-act="close-modal" data-scrim><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ish">
+   <div class="sheet-h"><h2 id="ish">${esc(m.name)}</h2><button class="iconbtn" data-act="close-modal" aria-label="Close">${ic('x')}</button></div>
+   <div class="sheet-b"><img src="${imgOf(m)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px"><div class="row"><span class="vd ${m.veg?'':'nv'}"></span><b class="num">${inr(m.price)}</b></div><p class="muted">${esc(m.desc)}</p>
+   ${m.opts.length?`<div class="stack"><div class="lbl">Customise</div>${m.opts.map(o=>`<label class="chk ${sh.sel.includes(o.n)?'on':''}"><input type="checkbox" data-act="opt" data-n="${esc(o.n)}" ${sh.sel.includes(o.n)?'checked':''}><span>${esc(o.n)}</span><span class="muted num">${o.p?'+'+inr(o.p):'Free'}</span></label>`).join('')}</div>`:''}
+   </div><div class="sheet-f row between"><div class="stepper"><button data-act="isq" data-d="-1" aria-label="Decrease quantity">${ic('minus')}</button><b>${sh.qty}</b><button data-act="isq" data-d="1" aria-label="Increase quantity">${ic('plus')}</button></div>
+   <button class="btn btn-gold" style="flex:1" data-act="add-cart">Add to cart · <span class="num">${inr(unit*sh.qty)}</span></button></div></div></div>`}
+function cartSheet(){
+  const f=U.form,e=U.errors,T=cartTotals(),b=S.brand;
+  const typeBtn=(k,l,i)=>`<button type="button" data-act="set-type" data-t="${k}" aria-pressed="${f.type===k}">${ic(i,'ic-sm')}${l}</button>`;
+  const payBtn=(k,l,d)=>`<label class="chk ${f.pay===k?'on':''}"><input type="radio" name="pay" data-act="set-pay" data-p="${k}" ${f.pay===k?'checked':''}><span><b>${l}</b><br><span class="hint">${d}</span></span></label>`;
+  const body=U.cart.length?`
+  <div>${U.cart.map((c,i)=>`<div class="line-item"><div style="min-width:0"><b>${esc(c.name)}</b>${c.opts.length?`<div class="xs muted">${c.opts.map(o=>esc(o.n)).join(', ')}</div>`:''}<div class="small num">${inr(c.price+sum(c.opts,o=>o.p))} each</div></div>
+    <div class="row" style="gap:6px;justify-content:flex-end"><div class="stepper"><button data-act="cq" data-i="${i}" data-d="-1" aria-label="Decrease">${ic('minus')}</button><b>${c.qty}</b><button data-act="cq" data-i="${i}" data-d="1" aria-label="Increase">${ic('plus')}</button></div></div></div>`).join('')}</div>
+  <div class="stack"><div class="lbl">Order type</div><div class="seg" role="group" aria-label="Order type">${typeBtn('dine-in','Dine-in','table')}${typeBtn('takeaway','Takeaway','bag')}${typeBtn('delivery','Delivery','truck')}</div></div>
+  ${f.type==='dine-in'?`<div class="field"><label for="ftable">Table number</label><select id="ftable" data-bind="S.table" data-type="num" data-rerender class="${e.table?'invalid':''}"><option value="">Select your table</option>${S.tables.map(t=>`<option value="${t.n}" ${S.table===t.n?'selected':''}>Table ${t.n}</option>`).join('')}</select>${e.table?`<span class="err">${e.table}</span>`:`<span class="hint">${S.table?'Set from your table QR.':'Scan your table QR or choose your table.'}${b.locCheck?' We will check once that you are inside the restaurant.':''}</span>`}</div>`:''}
+  <div class="grid g2" style="gap:12px"><div class="field"><label for="fname">Your name</label><input id="fname" data-bind="U.form.name" value="${esc(f.name)}" autocomplete="name" class="${e.name?'invalid':''}">${e.name?`<span class="err">${e.name}</span>`:''}</div>
+   <div class="field"><label for="fphone">Mobile number</label><input id="fphone" data-bind="U.form.phone" value="${esc(f.phone)}" inputmode="tel" autocomplete="tel" placeholder="10-digit number" class="${e.phone?'invalid':''}">${e.phone?`<span class="err">${e.phone}</span>`:''}</div></div>
+  ${f.type==='takeaway'?`<div class="field"><label for="fpick">Pickup time</label><select id="fpick" data-bind="U.form.pickup">${['As soon as ready','In 15 minutes','In 30 minutes','In 45 minutes','In 1 hour'].map(o=>`<option ${f.pickup===o?'selected':''}>${o}</option>`).join('')}</select></div>`:''}
+  ${f.type==='delivery'?`<div class="field"><label for="faddr">Delivery address</label><textarea id="faddr" data-bind="U.form.address" class="${e.address?'invalid':''}" placeholder="Flat, building, street, landmark">${esc(f.address)}</textarea>${e.address?`<span class="err">${e.address}</span>`:''}</div>`:''}
+  <div class="field"><label for="fnote">Note for the kitchen (optional)</label><input id="fnote" data-bind="U.form.note" value="${esc(f.note)}" placeholder="For example: less oil, serve starters first"></div>
+  <div class="stack"><div class="lbl">Payment</div>${payBtn('UPI','UPI','After you place the order, the restaurant\'s QR code appears. Scan it with Google Pay, PhonePe, Paytm or any UPI app.')}${payBtn('Cash','Cash / Cash on Delivery','Pay with cash at the counter or on delivery. No QR code is shown.')}${payBtn('Online','Online payment','Needs a payment gateway. Not connected in this demo.')}
+   <p class="hint">Payment starts as Pending. The restaurant marks it Paid only after it has checked that the money arrived.</p></div>
+  <div class="stack"><label class="chk ${f.optUpdates?'on':''}"><input type="checkbox" data-bind="U.form.optUpdates" data-rerender ${f.optUpdates?'checked':''}><span>Send my order updates on WhatsApp</span></label>
+   <label class="chk ${f.optPromo?'on':''}"><input type="checkbox" data-bind="U.form.optPromo" data-rerender ${f.optPromo?'checked':''}><span>Send me offers, at most one a week. Reply STOP any time to opt out.</span></label></div>
+  <div class="bill"><div><span>Subtotal</span><span class="num">${inr(T.sub)}</span></div><div><span>GST (${b.tax}%)</span><span class="num">${inr(T.tax)}</span></div>${T.fee?`<div><span>Delivery fee</span><span class="num">${inr(T.fee)}</span></div>`:''}<div class="t"><span>Total</span><span class="num">${inr(T.total)}</span></div></div>
+  ${e.closed?`<div class="banner bad">${ic('clock')}<span>${e.closed}</span></div>`:''}${U.locMsg?`<div class="banner warn">${ic('pin')}<div>${U.locMsg}<br><button class="btn btn-line btn-sm" style="margin-top:8px" data-act="loc-override">Continue in demo mode</button></div></div>`:''}
+  ${Object.keys(e).length&&!e.closed?`<div class="banner bad">${ic('flag')}<span>Please fix the highlighted fields.</span></div>`:''}`
+  :`<div style="text-align:center;padding:30px 10px"><h3>Your cart is empty</h3><p class="muted small" style="margin-top:6px">Add a dish to get started.</p></div>`;
+  return `<div class="scrim" data-act="close-modal" data-scrim><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="csh"><div class="sheet-h"><h2 id="csh">Your order</h2><button class="iconbtn" data-act="close-modal" aria-label="Close">${ic('x')}</button></div>
+  <div class="sheet-b">${body}</div>${U.cart.length?`<div class="sheet-f"><button class="btn btn-gold btn-block" data-act="place" ${U.placing?'disabled':''}>${U.placing?'<span class="spin"></span>Placing order…':`Place order · <span class="num">${inr(T.total)}</span>`}</button></div>`:''}</div></div>`}
+function placedSheet(){
+  const o=findOrder(U.placedId);if(!o)return'';
+  return `<div class="scrim" data-act="close-modal" data-scrim><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="psh"><div class="sheet-b" style="text-align:center;padding:30px 24px;justify-items:center">
+   <div style="width:68px;height:68px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center">${ic('check')}</div>
+   <h2 id="psh" style="font-size:28px">Order placed</h2><div class="muted">Your order number is</div><div style="font:700 44px/1 var(--f-display);color:var(--gold-deep)">#${o.id}</div>
+   <p class="muted small">${esc(S.brand.name)} · ${o.type==='dine-in'?'Table '+o.table:o.type==='takeaway'?'Takeaway':'Delivery'} · <b class="num">${inr(o.total)}</b><br>Payment: ${o.pay}, <b>${o.payStatus}</b></p>
+   ${o.optUpdates?`<p class="hint">Demo mode: the WhatsApp confirmation is simulated and not sent.</p>`:''}
+   <div class="stack" style="width:100%;margin-top:6px"><button class="btn btn-gold btn-block" data-act="track-placed">Track my order ${ic('arrow')}</button><button class="btn btn-line btn-block" data-act="close-modal">Back to menu</button></div></div></div></div>`}
+
+/* ===== order tracker ===== */
+const STATUS_TEXT={Received:'The kitchen has your order.',Cooking:'Your food is being prepared.',Ready:null,Completed:'Order complete. Thank you for dining with us.'};
+function readyText(o){return o.type==='dine-in'?'Your order is ready and will reach your table.':o.type==='takeaway'?'Your order is ready for pickup at the counter.':'Your order is ready and is being handed to the delivery partner.'}
+function viewTrack(){
+  const o=findOrder(S.lastOrderId);
+  const recent=S.orders.slice().sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,6);
+  const finder=`<div class="card"><h3>Find an order</h3><form class="row" style="margin-top:10px;flex-wrap:nowrap" data-act-submit="track-find"><input id="trackQ" data-bind="U.trackQ" value="${esc(U.trackQ)}" placeholder="Order number, e.g. ${recent[0]?recent[0].id:'DG1024'}" aria-label="Order number" style="flex:1"><button class="btn btn-dark" type="submit">Track</button></form>${U.trackErr?`<p class="err" style="margin-top:8px">${U.trackErr}</p>`:''}
+   <div class="row" style="margin-top:14px;gap:8px">${recent.map(r=>`<button class="chip" data-act="track-pick" data-id="${r.id}">${r.id} · ${r.status}</button>`).join('')}</div></div>`;
+  if(!o)return `<section class="wrap" style="padding-block:28px 70px;max-width:760px"><span class="eyebrow">Order tracking</span><h1 style="font-size:clamp(28px,5vw,40px);margin:10px 0 18px">Where is my order?</h1>${finder}<div class="card" style="margin-top:16px"><p class="muted">Place an order from the <a href="#menu" style="color:var(--gold-deep);font-weight:700">customer menu</a> and it will show up here automatically.</p></div></section>`;
+  const i=STATUSES.indexOf(o.status),pct=i/3*75;
+  const msg=o.status==='Ready'?readyText(o):STATUS_TEXT[o.status];
+  return `<section class="wrap" style="padding-block:28px 70px;max-width:760px"><span class="eyebrow">Order tracking</span><div class="row between" style="margin:10px 0 18px"><h1 style="font-size:clamp(28px,5vw,40px)">Order #${o.id}</h1><span class="live">Live</span></div>
+   <div class="card"><div class="row between"><div><b>${esc(S.brand.name)}</b><div class="small muted">${o.type==='dine-in'?'Table '+o.table+' · Dine-in':o.type==='takeaway'?'Takeaway · '+esc(o.pickup||'ASAP'):'Delivery'} · placed ${fmtTime(o.ts)}</div></div><span class="pill ${o.status==='Completed'?'ok':o.status==='Ready'?'info':'warn'}">${o.status}</span></div>
+    <div class="track" role="list" aria-label="Order progress"><div class="fill" style="width:${pct}%"></div>${STATUSES.map((s,k)=>`<div class="tstep ${k<i?'done':k===i?'now':''}" role="listitem"><div class="b">${k<i?ic('check'):ic(['bell','flame','check','bag'][k])}</div>${s}<small>${o.times[s]?fmtTime(o.times[s]):'Waiting'}</small></div>`).join('')}</div>
+    <div class="banner ${o.status==='Ready'?'ok':'info'}" style="margin-top:14px">${ic(o.status==='Ready'?'check':'clock')}<span>${msg}</span></div></div>
+   <div class="card" style="margin-top:16px"><h3>Your items</h3><div style="margin-top:8px">${o.items.map(it=>`<div class="line-item"><div><b>${it.qty} × ${esc(it.name)}</b>${it.opts.length?`<div class="xs muted">${it.opts.map(esc).join(', ')}</div>`:''}</div><span class="num">${inr(it.unit*it.qty)}</span></div>`).join('')}</div>
+    ${o.note?`<p class="small muted" style="margin-top:10px">Note: ${esc(o.note)}</p>`:''}
+    <div class="bill" style="margin-top:12px"><div><span>GST (${S.brand.tax}%)</span><span class="num">${inr(o.tax)}</span></div>${o.fee?`<div><span>Delivery fee</span><span class="num">${inr(o.fee)}</span></div>`:''}<div class="t"><span>Total</span><span class="num">${inr(o.total)}</span></div></div>
+    <div class="row between" style="margin-top:14px"><span class="small muted">Payment: ${o.pay}</span><span class="pill ${o.payStatus==='Paid'?'ok':o.payClaim?'info':'warn'}">${payLabel(o)}</span></div>
+    ${o.pay==='UPI'&&o.payStatus!=='Paid'?`<button class="btn ${o.payClaim?'btn-line':'btn-gold'} btn-block" style="margin-top:12px" data-act="pay-open" data-id="${o.id}">${ic('qr','ic-sm')}${o.payClaim?'View payment status':'Pay with UPI'}</button>`:''}</div>
+   <div style="margin-top:16px">${finder}</div></section>`}
+/* ===== analytics + charts ===== */
+function dailySeries(n){const out=[],now=new Date();for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=dkey(d);out.push({l:i===0?'Today':d.toLocaleDateString('en-IN',{weekday:'short'}),v:sum(S.orders.filter(o=>dkey(new Date(o.ts))===k),o=>o.total)})}return out}
+function weeklySeries(n){const out=[],now=new Date();for(let w=n-1;w>=0;w--){const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()-w*7),st=new Date(end.getFullYear(),end.getMonth(),end.getDate()-6),a=dkey(st),b=dkey(end);out.push({l:st.toLocaleDateString('en-IN',{day:'numeric',month:'short'}),v:sum(S.orders.filter(o=>{const k=dkey(new Date(o.ts));return k>=a&&k<=b}),o=>o.total)})}return out}
+function popular(n){const cut=Date.now()-30*864e5,m={};S.orders.filter(o=>new Date(o.ts).getTime()>=cut).forEach(o=>o.items.forEach(i=>{m[i.name]=(m[i.name]||0)+i.qty}));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v))),x=v/p;return([1,2,4,8,10].find(m=>x<=m)||10)*p}
+const kfmt=v=>v>=1000?(v/1000).toFixed(v%1000?2:0).replace(/0+$/,'').replace(/\.$/,'')+'k':String(v);
+function gridY(max,W,pl,pr,pt,ph){let g='';for(let i=0;i<=4;i++){const y=pt+ph-ph*i/4;g+=`<line class="cg" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="ct" x="${pl-6}" y="${y+4}" text-anchor="end">₹${kfmt(max*i/4)}</text>`}return g}
+function barChart(data,{h=200}={}){
+  const W=560,pl=44,pr=8,pt=18,pb=26,ph=h-pt-pb,max=niceMax(Math.max(1,...data.map(d=>d.v))),bw=(W-pl-pr)/data.length;
+  let g=gridY(max,W,pl,pr,pt,ph);
+  data.forEach((d,i)=>{const bh=ph*d.v/max,x=pl+i*bw+bw*.2,y=pt+ph-bh,last=i===data.length-1;
+    g+=`<rect x="${x}" y="${y}" width="${bw*.6}" height="${Math.max(bh,0)}" rx="5" fill="${last?'#B88A4A':'#33463D'}"/><text class="ct" x="${x+bw*.3}" y="${h-8}" text-anchor="middle">${d.l}</text>`;
+    if(last)g+=`<text class="ct" x="${x+bw*.3}" y="${y-5}" text-anchor="middle" style="fill:var(--text);font-weight:700">${inr(d.v)}</text>`});
+  return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Bar chart of daily sales in rupees" style="width:100%;height:auto;display:block">${g}</svg>`}
+function lineChart(data,{h=200}={}){
+  const W=560,pl=44,pr=16,pt=22,pb=26,ph=h-pt-pb,max=niceMax(Math.max(1,...data.map(d=>d.v))),step=(W-pl-pr)/(data.length-1||1);
+  const pts=data.map((d,i)=>[pl+i*step,pt+ph-ph*d.v/max]);
+  let g=gridY(max,W,pl,pr,pt,ph);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  g+=`<path d="${line} L${pts[pts.length-1][0]} ${pt+ph} L${pts[0][0]} ${pt+ph} Z" fill="#B88A4A" opacity=".14"/><path d="${line}" fill="none" stroke="#B88A4A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${last?6:4}" fill="${last?'#B88A4A':'#fff'}" stroke="#B88A4A" stroke-width="2.5"/><text class="ct" x="${p[0]}" y="${h-8}" text-anchor="${i===0?'start':last?'end':'middle'}">${data[i].l}</text>`});
+  const lp=pts[pts.length-1];g+=`<text class="ct" x="${lp[0]}" y="${lp[1]-12}" text-anchor="end" style="fill:var(--text);font-weight:700">${inr(data[data.length-1].v)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Line chart of weekly revenue in rupees" style="width:100%;height:auto;display:block">${g}</svg>`}
+const PAL=['#B88A4A','#25332D','#7F9A8A','#D9C7A3'];
+function donut(parts,label){
+  const tot=sum(parts,p=>p.v)||1,R=42,C=2*Math.PI*R;let off=0,seg='';
+  parts.forEach((p,i)=>{const len=C*p.v/tot;seg+=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${PAL[i%4]}" stroke-width="17" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`;off+=len});
+  return `<div class="row" style="gap:18px;flex-wrap:nowrap"><svg viewBox="0 0 120 120" style="width:120px;height:120px;flex:none" role="img" aria-label="${label}"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#EBE4D3" stroke-width="17"/>${seg}<text x="60" y="58" text-anchor="middle" style="font:700 20px var(--f-display);fill:var(--text)">${tot}</text><text x="60" y="73" text-anchor="middle" class="ct">total</text></svg>
+  <div class="legend" style="flex:1">${parts.map((p,i)=>`<div><span><i style="background:${PAL[i%4]}"></i>${p.l}</span><b class="num">${p.v}</b></div>`).join('')}</div></div>`}
+function hbars(items){const max=Math.max(1,...items.map(i=>i[1]));return `<div class="stack" style="gap:10px">${items.map(i=>`<div><div class="row between small" style="margin-bottom:4px"><span>${esc(i[0])}</span><b class="num">${i[1]}</b></div><div style="height:9px;border-radius:5px;background:var(--cream-2)"><div style="height:9px;border-radius:5px;background:#B88A4A;width:${(i[1]/max*100).toFixed(1)}%"></div></div></div>`).join('')}</div>`}
+
+/* ===== kitchen ===== */
+const typeLabel=o=>o.type==='dine-in'?'Table '+o.table:o.type==='takeaway'?'Takeaway · '+esc(o.pickup||'ASAP'):'Delivery';
+function kcard(o){
+  const m=minsSince(o.times.Received||o.ts),act=o.status==='Received'||o.status==='Cooking',delayed=act&&m>=12,isNew=o.status==='Received'&&m<5;
+  const btn={Received:['Accept & start cooking','cook','flame'],Cooking:['Mark ready','rdy','bell'],Ready:['Complete order','cmp','check']}[o.status];
+  return `<article class="kcard ${isNew?'new':''} ${o.rush?'rush':''}"><div class="row between" style="align-items:flex-start"><div><div class="id">#${o.id}</div><div class="small" style="color:var(--on-dark-2);margin-top:4px">${typeLabel(o)} · ${esc(o.name)}</div></div>
+   <div class="row" style="gap:6px;justify-content:flex-end">${o.rush?'<span class="tagk red">RUSH</span>':''}${delayed?'<span class="tagk org">DELAYED</span>':''}${isNew?'<span class="tagk gold">NEW</span>':''}<span class="tagk" style="background:rgba(0,0,0,.28)">${o.status.toUpperCase()}</span></div></div>
+   <div class="xs" style="color:var(--on-dark-2)">${ic('clock','ic-sm')} Placed ${fmtTime(o.ts)} · ${ago(o.times.Received||o.ts)}</div>
+   <div>${o.items.map(i=>`<div class="kitem"><span class="q">${i.qty}×</span><div style="min-width:0"><b>${esc(i.name)}</b>${i.opts.length?`<div class="kmod">${i.opts.map(esc).join(' · ')}</div>`:''}</div></div>`).join('')}</div>
+   ${o.note?`<div class="note"><b>Special instructions:</b> ${esc(o.note)}</div>`:''}
+   ${btn?`<div class="stack" style="gap:8px"><button class="kbtn ${btn[1]}" data-act="advance" data-id="${o.id}">${ic(btn[2])}${btn[0]}</button>${o.status!=='Ready'?`<button class="btn btn-ghost-d btn-sm" data-act="rush" data-id="${o.id}">${ic('flag','ic-sm')}${o.rush?'Remove rush priority':'Mark as rush'}</button>`:''}</div>`:`<div class="small" style="color:var(--on-dark-2)">Completed ${o.times.Completed?fmtTime(o.times.Completed):''}</div>`}</article>`}
+function viewKitchen(){
+  if(!S.session.role)return gate('kitchen');
+  const t=todays(),act=S.orders.filter(o=>o.status!=='Completed');
+  const cnt={Active:act.length,Received:act.filter(o=>o.status==='Received').length,Cooking:act.filter(o=>o.status==='Cooking').length,Ready:act.filter(o=>o.status==='Ready').length,Completed:t.filter(o=>o.status==='Completed').length};
+  let list=U.kf==='Active'?act:U.kf==='Completed'?t.filter(o=>o.status==='Completed'):act.filter(o=>o.status===U.kf);
+  list=list.slice().sort((a,b)=>(b.rush-a.rush)||(U.kf==='Completed'?b.ts.localeCompare(a.ts):a.ts.localeCompare(b.ts)));
+  return `<div class="kitchen"><div class="wrap"><div class="row between"><div><span class="eyebrow">Kitchen display · ${esc(S.brand.name)}</span><h1 style="margin-top:8px">Orders in the kitchen</h1></div><span class="live" style="color:#6FC08A">Live</span></div>
+   ${U.kflash?`<div class="kbanner">${ic('bell')}<span>${esc(U.kflash)}</span></div>`:''}
+   <div class="kf" style="margin-top:18px" role="group" aria-label="Order status filter">${['Active','Received','Cooking','Ready','Completed'].map(f=>`<button data-act="kf" data-f="${f}" aria-pressed="${U.kf===f}">${f==='Active'?'All active':f}<b>${cnt[f]}</b></button>`).join('')}</div>
+   ${list.length?`<div class="kgrid">${list.map(kcard).join('')}</div>`:`<div class="kcard" style="margin-top:18px;text-align:center;padding:40px 20px"><h3>No ${U.kf==='Active'?'active':U.kf.toLowerCase()} orders</h3><p class="small" style="color:var(--on-dark-2)">New orders appear here the moment a guest places them.</p><a class="btn btn-gold btn-sm" style="justify-self:center" href="#menu">Place a test order</a></div>`}</div></div>`}
+
+/* ===== owner ===== */
+const OTABS=[['owner','Overview','chart'],['owner-orders','Orders','bag'],['owner-menu','Menu','chef'],['owner-tables','Tables and QR','qr'],['owner-sheets','Google Sheets','sheet'],['owner-whatsapp','WhatsApp','chat'],['owner-brand','Brand and settings','settings']];
+function viewOwner(r){
+  if(S.session.role!=='owner')return gate('owner');
+  const body={owner:ovOverview,'owner-orders':ovOrders,'owner-menu':ovMenu,'owner-tables':ovTables,'owner-sheets':ovSheets,'owner-whatsapp':ovWhatsapp,'owner-brand':ovBrand}[r]();
+  return `<div class="wrap owner"><nav class="side" aria-label="Owner sections">${OTABS.map(t=>`<a href="#${t[0]}" ${r===t[0]?'aria-current="page"':''}>${ic(t[2],'ic-sm')}${t[1]}</a>`).join('')}</nav><main style="min-width:0;display:grid;gap:18px;align-content:start">${body}</main></div>`}
+const pageHead=(t,s,extra='')=>`<div class="row between"><div><h1 style="font-size:clamp(26px,4vw,34px)">${t}</h1>${s?`<p class="muted small" style="margin-top:4px">${s}</p>`:''}</div>${extra}</div>`;
+function ovOverview(){
+  const t=todays(),rev=sum(t,o=>o.total),custs=new Set(S.orders.map(o=>o.phone)).size,pend=S.orders.filter(o=>o.status!=='Completed').length;
+  const types=['dine-in','takeaway','delivery'].map(k=>({l:{'dine-in':'Dine-in',takeaway:'Takeaway',delivery:'Delivery'}[k],v:S.orders.filter(o=>o.type===k).length}));
+  const pays=['UPI','Cash','Online'].map(k=>({l:k,v:S.orders.filter(o=>o.pay===k).length}));
+  const paid=sum(S.orders.filter(o=>o.payStatus==='Paid'),o=>o.total),unpaid=sum(S.orders.filter(o=>o.payStatus!=='Paid'),o=>o.total);
+  const recent=S.orders.slice().sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,5);
+  return pageHead('Overview',new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+' · '+esc(S.brand.name))+(S.orders.some(needsVerify)?`<div class="banner info">${ic('shield')}<div style="flex:1"><b>${S.orders.filter(needsVerify).length} UPI payment${S.orders.filter(needsVerify).length>1?'s':''} waiting for your check.</b> Customers say they have paid. Confirm in your UPI app or bank before marking Paid.<div style="margin-top:8px"><button class="btn btn-dark btn-sm" data-act="verify-list">Review now</button></div></div></div>`:'')+`
+  <div class="kpis"><div class="kpi"><div class="l">${ic('bag','ic-sm')}Today's orders</div><div class="v">${t.length}</div></div><div class="kpi hl"><div class="l">${ic('rupee','ic-sm')}Today's revenue</div><div class="v">${inr(rev)}</div></div><div class="kpi"><div class="l">${ic('users','ic-sm')}Total customers</div><div class="v">${custs}</div></div><div class="kpi"><div class="l">${ic('chart','ic-sm')}Average order</div><div class="v">${t.length?inr(rev/t.length):'—'}</div></div><div class="kpi"><div class="l">${ic('clock','ic-sm')}Pending orders</div><div class="v">${pend}</div></div></div>
+  <div class="charts"><div class="card"><h3>Daily sales</h3><p class="muted small" style="margin-bottom:8px">Last 7 days</p>${barChart(dailySeries(7))}</div><div class="card"><h3>Weekly revenue</h3><p class="muted small" style="margin-bottom:8px">Last 6 weeks, each point is 7 days ending on its label</p>${lineChart(weeklySeries(6))}</div></div>
+  <div class="charts"><div class="card"><h3>Popular items</h3><p class="muted small" style="margin-bottom:12px">Units sold, last 30 days</p>${hbars(popular(7))}</div>
+   <div class="card stack" style="gap:20px"><div><h3 style="margin-bottom:12px">Order statistics</h3>${donut(types,'Orders by type')}<p class="small muted" style="margin-top:12px">Now in kitchen: ${S.orders.filter(o=>o.status==='Received').length} received · ${S.orders.filter(o=>o.status==='Cooking').length} cooking · ${S.orders.filter(o=>o.status==='Ready').length} ready</p></div>
+   <div><h3 style="margin-bottom:12px">Payment statistics</h3>${donut(pays,'Orders by payment method')}<p class="small muted" style="margin-top:12px">Collected ${inr(paid)} · Pending ${inr(unpaid)}</p></div></div></div>
+  <div class="card"><div class="row between"><h3>Latest orders</h3><a class="btn btn-line btn-sm" href="#owner-orders">View all</a></div><div class="stack" style="margin-top:10px;gap:0">${recent.map(o=>`<div class="line-item"><div><b>#${o.id}</b> · ${typeLabel(o)}<div class="xs muted">${esc(o.name)} · ${fmtDate(o.ts)} ${fmtTime(o.ts)}</div></div><div style="text-align:right"><b class="num">${inr(o.total)}</b><div><span class="pill ${o.status==='Completed'?'ok':'warn'}">${o.status}</span></div></div></div>`).join('')}</div></div>`}
+function filteredOrders(){const f=U.of,q=f.q.trim().toLowerCase();
+  return S.orders.filter(o=>(!q||(o.id+' '+o.name+' '+o.phone+' '+o.items.map(i=>i.name).join(' ')).toLowerCase().includes(q))&&(!f.date||dkey(new Date(o.ts))===f.date)&&(f.status==='All'||o.status===f.status)&&(f.pay==='All'||(f.pay==='Needs verification'?needsVerify(o):o.payStatus===f.pay))).sort((a,b)=>b.ts.localeCompare(a.ts))}
+function ovOrders(){
+  const f=U.of,list=filteredOrders(),shown=list.slice(0,f.limit);
+  return pageHead('Orders',list.length+' order'+(list.length===1?'':'s')+' match your filters',`<button class="btn btn-dark btn-sm" data-act="csv">${ic('download','ic-sm')}Export CSV</button>`)+`
+  <div class="card"><div class="grid g4" style="gap:12px"><div class="field"><label for="oq">Search</label><input id="oq" type="search" data-bind="U.of.q" data-rerender value="${esc(f.q)}" placeholder="Order, name, phone or dish"></div>
+   <div class="field"><label for="od">Date</label><input id="od" type="date" data-bind="U.of.date" data-rerender value="${f.date}"></div>
+   <div class="field"><label for="os">Order status</label><select id="os" data-bind="U.of.status" data-rerender>${['All'].concat(STATUSES).map(s=>`<option ${f.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+   <div class="field"><label for="op">Payment</label><select id="op" data-bind="U.of.pay" data-rerender>${['All','Paid','Pending','Needs verification'].map(s=>`<option ${f.pay===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
+   ${(f.q||f.date||f.status!=='All'||f.pay!=='All')?`<button class="btn btn-line btn-sm" style="margin-top:12px" data-act="of-clear">Clear filters</button>`:''}</div>
+  <div class="card" style="padding:8px 12px"><div class="tbl-wrap"><table class="resp"><thead><tr><th>Order</th><th>Placed</th><th>Type</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead><tbody>
+  ${shown.map(o=>`<tr><td data-l="Order"><b>#${o.id}</b></td><td data-l="Placed">${fmtDate(o.ts)}<br><span class="xs muted">${fmtTime(o.ts)}</span></td><td data-l="Type">${typeLabel(o)}</td><td data-l="Customer">${esc(o.name)}<br><span class="xs muted">+91 ${o.phone}</span></td><td data-l="Items">${o.items.slice(0,2).map(i=>i.qty+'× '+esc(i.name)).join('<br>')}${o.items.length>2?`<br><span class="xs muted">+${o.items.length-2} more</span>`:''}</td><td data-l="Total"><b class="num">${inr(o.total)}</b></td><td data-l="Status"><span class="pill ${o.status==='Completed'?'ok':o.status==='Ready'?'info':'warn'}">${o.status}</span></td><td data-l="Payment"><div class="stack" style="gap:6px;justify-items:end"><span class="pill ${o.payStatus==='Paid'?'ok':needsVerify(o)?'info':'warn'}">${o.pay} · ${payLabel(o)}</span>${needsVerify(o)?`<button class="btn btn-gold btn-sm" data-act="verify-pay" data-id="${o.id}">${ic('shield','ic-sm')}Verify and mark paid</button>`:`<button class="btn btn-line btn-sm" data-act="pay-toggle" data-id="${o.id}">${o.payStatus==='Paid'?'Mark pending':'Mark paid'}</button>`}</div></td></tr>`).join('')}
+  </tbody></table></div>${!shown.length?`<p class="muted" style="padding:24px;text-align:center">No orders match these filters.</p>`:''}</div>
+  ${list.length>shown.length?`<button class="btn btn-line" style="justify-self:center" data-act="of-more">Show 25 more (${list.length-shown.length} left)</button>`:''}`}
+function ovMenu(){
+  const items=S.menu.slice().sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
+  return pageHead('Menu management',S.menu.length+' dishes · '+S.menu.filter(m=>!m.avail).length+' sold out',`<button class="btn btn-gold btn-sm" data-act="menu-add">${ic('plus','ic-sm')}Add dish</button>`)+`
+  <div class="card" style="padding:6px 18px">${items.map(m=>{const i=S.menu.indexOf(m);return `<div class="mrow"><img src="${imgOf(m)}" alt=""><div style="min-width:0"><div class="row" style="gap:8px"><span class="vd ${m.veg?'':'nv'}"></span><b>${esc(m.name)}</b></div><div class="xs muted">${m.cat}${m.opts.length?' · '+m.opts.length+' customisations':''}</div></div>
+   <div class="ctl"><div class="row" style="gap:6px"><span class="muted">₹</span><input class="pr num" type="number" min="1" step="1" id="pr-${m.id}" aria-label="Price of ${esc(m.name)}" data-bind="S.menu.${i}.price" data-type="num" value="${m.price}"></div>
+   <button class="row" style="gap:8px" data-act="menu-toggle" data-id="${m.id}" aria-label="${m.avail?'Mark sold out':'Mark available'}"><span class="switch" role="switch" aria-checked="${m.avail}"></span><span class="xs">${m.avail?'Available':'Sold out'}</span></button>
+   <button class="iconbtn" data-act="menu-edit" data-id="${m.id}" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button><button class="iconbtn" data-act="menu-del" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">${ic('trash')}</button></div></div>`}).join('')}</div>`}
+function ovTables(){
+  const nx=Math.max(0,...S.tables.map(t=>t.n))+1;
+  return pageHead('Tables and QR codes','Each table has its own QR. Guests who scan it land on the menu with the table already set.')+`
+  <div class="card"><h3>Add a table</h3><form class="row" style="margin-top:12px;align-items:flex-end" data-act-submit="table-add"><div class="field" style="width:130px"><label for="tn">Table number</label><input id="tn" type="number" min="1" data-bind="U.tableNew.n" value="${U.tableNew.n}" placeholder="${nx}"></div><div class="field" style="width:110px"><label for="ts">Seats</label><input id="ts" type="number" min="1" max="30" data-bind="U.tableNew.seats" value="${U.tableNew.seats}"></div><button class="btn btn-dark" type="submit">${ic('plus','ic-sm')}Add table</button></form>${U.tableErr?`<p class="err" style="margin-top:8px">${U.tableErr}</p>`:''}</div>
+  <div class="grid g3">${S.tables.slice().sort((a,b)=>a.n-b.n).map(t=>`<div class="card stack" style="text-align:center"><div class="qrbox" data-qr="${t.n}"></div><div><h3 style="font-size:22px">Table ${t.n}</h3><div class="xs muted">${t.seats} seats</div></div>
+   <button class="btn btn-gold btn-sm" data-act="qr-open" data-n="${t.n}">${ic('download','ic-sm')}Printable QR</button><div class="row" style="justify-content:center"><button class="btn btn-line btn-sm" data-act="qr-scan" data-n="${t.n}">Preview as guest</button><button class="iconbtn" style="width:38px;height:38px" data-act="table-del" data-n="${t.n}" aria-label="Delete table ${t.n}">${ic('trash','ic-sm')}</button></div></div>`).join('')}</div>
+  <p class="hint">QR codes point to this page with ?table=N. After you deploy the site on your own domain, reprint the codes so they carry the final address.</p>`}
+function integStatus(){const s=S.integ.state;return s==='ok'?['ok','Webhook reachable','n8n accepted a test event. Confirm the result inside n8n.']:s==='saved'?['warn','Webhook saved, not verified','Send a test event to check it.']:['','Not connected (demo mode)','Orders are shown here but are not sent anywhere.']}
+function ovSheets(){
+  const st=integStatus(),rows=csvRows(S.orders.slice().sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,8)),log=S.integ.log.slice(0,6);
+  return pageHead('Google Sheets automation','Every order becomes one row, in the same eleven columns.',`<button class="btn btn-gold btn-sm" data-act="cfg-open" data-k="sheets">${ic('settings','ic-sm')}Configure integration</button>`)+`
+  <div class="card row between"><div><div class="status-dot ${st[0]}">Google Sheets: ${st[1]}</div><p class="muted small" style="margin-top:6px">${st[2]}</p></div><span class="pill warn">Demo mode</span></div>
+  <div class="card"><div class="row between"><h3>Sample spreadsheet preview</h3><span class="pill mute">Built from this demo's orders. Not read from a Google Sheet.</span></div><div class="tbl-wrap" style="margin-top:12px;border:1px solid var(--line);border-radius:12px"><table class="sheet-tbl"><thead><tr><th></th>${rows[0].map((h,i)=>`<th>${String.fromCharCode(65+i)} · ${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r,i)=>`<tr><td class="muted">${i+2}</td>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <div class="row" style="margin-top:14px"><button class="btn btn-dark btn-sm" data-act="csv">${ic('download','ic-sm')}Export all as CSV</button><span class="hint">Same columns, so the file opens in Google Sheets or Excel.</span></div></div>
+  <div class="card"><h3>Automation activity</h3>${log.length?`<div class="stack" style="margin-top:10px;gap:0">${log.map(l=>`<div class="line-item" style="grid-template-columns:auto 1fr"><span class="xs muted num">${fmtTime(l.ts)}</span><div><b>${esc(l.event)}</b> ${l.id?'· '+esc(l.id):''}<div class="xs muted">${esc(l.res)}</div></div></div>`).join('')}</div>`:`<p class="muted small" style="margin-top:8px">No events yet. Place an order or change an order status.</p>`}</div>`}
+function waCustomers(){const m={};S.orders.forEach(o=>{const c=m[o.phone]||(m[o.phone]={name:o.name,phone:o.phone,last:o.ts,promo:false});if(o.ts>c.last){c.last=o.ts;c.name=o.name}if(o.optPromo)c.promo=true});return Object.values(m).sort((a,b)=>b.last.localeCompare(a.last))}
+const mask=p=>'+91 '+p.slice(0,5)+' ••'+p.slice(-3);
+function waAudience(){const cut=Date.now()-30*864e5;return waCustomers().filter(c=>c.promo&&!S.wa.optouts.includes(c.phone)&&new Date(c.last).getTime()>=cut)}
+function nextCampaign(){const c=S.wa.campaigns[0];if(!c)return null;const t=new Date(c.ts).getTime()+7*864e5;return t>Date.now()?new Date(t):null}
+function ovWhatsapp(){
+  const st=integStatus(),last=S.orders[S.orders.length-1],aud=waAudience(),blocked=nextCampaign(),cust=waCustomers().slice(0,8);
+  const tp=[['confirm','Order confirmation'],['cooking','Status: cooking'],['ready','Status: ready'],['completed','Status: completed'],['promo','Promotional offer']];
+  return pageHead('WhatsApp automation','Order messages and weekly offers, only to customers who opted in.',`<button class="btn btn-gold btn-sm" data-act="cfg-open" data-k="whatsapp">${ic('settings','ic-sm')}Configure integration</button>`)+`
+  <div class="card row between"><div><div class="status-dot ${st[0]}">WhatsApp: ${st[0]==='ok'?'Webhook reachable, provider unconfirmed':st[1]}</div><p class="muted small" style="margin-top:6px">Messages below are previews. Nothing is sent until a WhatsApp provider is connected in n8n.</p></div><span class="pill warn">Demo mode</span></div>
+  <div class="card"><h3>Message templates</h3><p class="muted small" style="margin:4px 0 14px">Use {name}, {order} and {restaurant}. Edits save automatically.</p><div class="stack" style="gap:18px">${tp.map(t=>`<div class="grid g2" style="gap:12px;align-items:start"><div class="field"><label for="tp-${t[0]}">${t[1]}</label><textarea id="tp-${t[0]}" data-bind="S.wa.tpl.${t[0]}" data-rerender>${esc(S.wa.tpl[t[0]])}</textarea></div><div class="chatbg"><div class="bubble">${esc(fill(S.wa.tpl[t[0]],last))}</div></div></div>`).join('')}</div></div>
+  <div class="card"><h3>Test message</h3><p class="muted small" style="margin:4px 0 12px">Records a simulated send. No WhatsApp message leaves this demo.</p><form class="row" style="align-items:flex-end" data-act-submit="wa-test"><div class="field" style="flex:1;min-width:180px"><label for="wt">Phone number</label><input id="wt" inputmode="tel" data-bind="U.tester.phone" value="${esc(U.tester.phone)}" placeholder="10-digit number"></div><div class="field" style="min-width:180px"><label for="wtt">Template</label><select id="wtt" data-bind="U.tester.tpl">${tp.map(t=>`<option value="${t[0]}" ${U.tester.tpl===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select></div><button class="btn btn-dark" type="submit">${ic('send','ic-sm')}Send test</button></form>${U.testErr?`<p class="err" style="margin-top:8px">${U.testErr}</p>`:''}</div>
+  <div class="card"><div class="row between"><h3>Promotional campaign</h3><span class="pill ${blocked?'warn':'ok'}">${blocked?'Weekly limit reached':'Ready to send'}</span></div>
+   <div class="grid g2" style="margin-top:12px;gap:14px;align-items:start"><div class="stack"><div class="field"><label for="ct">Campaign message</label><textarea id="ct" data-bind="U.campText">${esc(U.campText)}</textarea><span class="hint">A "Reply STOP to opt out" line is added automatically if missing.</span></div>
+    <div class="banner info">${ic('users')}<span><b>${aud.length}</b> customers will receive this: opted in to offers, ordered in the last 30 days, and have not replied STOP.</span></div>
+    <button class="btn btn-gold" data-act="wa-campaign" ${blocked?'disabled':''}>${ic('send','ic-sm')}Send campaign (simulated)</button>${blocked?`<span class="hint">Maximum one promotional campaign per week. Next one can go out on ${blocked.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} at ${blocked.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}.</span>`:''}</div>
+    <div class="chatbg"><div class="bubble">${esc(fill(withStop(U.campText),last))}</div></div></div>
+   ${S.wa.campaigns.length?`<div class="stack" style="margin-top:14px;gap:0">${S.wa.campaigns.slice(0,4).map(c=>`<div class="line-item"><div><b>${fmtDate(c.ts)} ${fmtTime(c.ts)}</b><div class="xs muted">Simulated send to ${c.count} customers</div></div><span class="pill mute">Simulated</span></div>`).join('')}</div>`:''}</div>
+  <div class="card"><h3>Customer opt-in</h3><p class="muted small" style="margin:4px 0 8px">Customers choose offers at checkout. A STOP reply removes them straight away.</p>
+   <div class="tbl-wrap"><table class="resp"><thead><tr><th>Customer</th><th>Phone</th><th>Offers</th><th></th></tr></thead><tbody>${cust.map(c=>{const out=S.wa.optouts.includes(c.phone),on=c.promo&&!out;return `<tr><td data-l="Customer">${esc(c.name)}</td><td data-l="Phone" class="num">${mask(c.phone)}</td><td data-l="Offers"><span class="pill ${on?'ok':'mute'}">${out?'Opted out (STOP)':c.promo?'Opted in':'Not opted in'}</span></td><td data-l=""><button class="btn btn-line btn-sm" data-act="wa-stop" data-p="${c.phone}" ${c.promo||out?'':'disabled'}>${out?'Simulate opt-in again':'Simulate STOP reply'}</button></td></tr>`}).join('')}</tbody></table></div></div>
+  <div class="card"><h3>Message log</h3>${S.wa.log.length?`<div class="stack" style="margin-top:10px;gap:0">${S.wa.log.slice(0,8).map(l=>`<div class="line-item" style="grid-template-columns:auto 1fr"><span class="xs muted num">${fmtTime(l.ts)}</span><div><b>${esc(l.type)}</b> to ${mask(l.to)}<div class="xs muted">${esc(l.text)}</div><div class="xs" style="color:var(--warn)">${esc(l.res)}</div></div></div>`).join('')}</div>`:`<p class="muted small" style="margin-top:8px">Nothing yet. Place an order with WhatsApp updates ticked, or send a test.</p>`}</div>`}
+const withStop=t=>/stop/i.test(t)?t:t.trim()+'\nReply STOP to opt out.';
+function ovBrand(){
+  const b=S.brand,F=(id,l,p,t='text',h='')=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" type="${t}" data-bind="S.brand.${p}" ${t==='number'?'data-type="num" step="any"':''} value="${esc(b[p])}">${h?`<span class="hint">${h}</span>`:''}</div>`;
+  const sw=(p,l,h)=>`<div class="row between" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>${l}</b><div class="hint">${h}</div></div><button data-act="toggle" data-path="S.brand.${p}" aria-label="${l}"><span class="switch" role="switch" aria-checked="${b[p]}"></span></button></div>`;
+  return pageHead('Brand and settings','Everything on this demo is editable, so you can re-skin it for each client.')+`
+  <div class="card"><h3>Restaurant</h3><div class="grid g2" style="margin-top:12px;gap:12px">${F('b1','Restaurant name','name')}${F('b2','Tagline','tagline')}${F('b3','Location','location')}${F('b4','Restaurant phone','phone')}${F('b5','Opening hours','hours','text','Shown to guests. Use the format 11:00 AM – 11:30 PM.')}${F('b6','GST (%)','tax','number')}${F('b7','Delivery fee (₹)','deliveryFee','number')}</div><div style="margin-top:8px">${sw('open','Accepting orders','Turn off to show the restaurant as closed.')}</div></div>
+
+  <div class="card"><h3>UPI payments</h3><p class="muted small" style="margin:4px 0 12px">Guests who choose UPI see this QR code and UPI ID after they place an order. Use your own bank-issued or UPI-app QR. Each restaurant keeps its own.</p>
+   <div class="grid g2" style="gap:14px;align-items:start"><div class="stack">
+    ${F('u1','UPI ID','upiId','text','Example: restaurantname@okhdfcbank')}${F('u2','Payee name shown to guests','upiName')}
+    ${b.upiId&&!UPI_RE.test(b.upiId.trim())?'<span class="err">This UPI ID does not look right. It should look like name@bank.</span>':''}
+    <div class="row"><label class="btn btn-gold btn-sm" for="upiFile" style="cursor:pointer">${ic('image','ic-sm')}${b.upiQr?'Replace QR code':'Upload QR code'}</label><input id="upiFile" type="file" accept="image/*" class="sr">${b.upiQr?`<button class="btn btn-line btn-sm" data-act="upi-clear">Remove QR</button>`:''}</div>
+    ${U.upiErr?`<span class="err">${U.upiErr}</span>`:'<span class="hint">Upload a clear screenshot or exported image of your merchant QR. Check it by scanning it with your own phone before going live.</span>'}
+    ${b.upiQr?'':`<div class="banner warn">${ic('qr')}<div>No QR uploaded. Guests will be told to pay at the counter.<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-act="upi-sample">Use a sample QR for this demo</button></div></div></div>`}
+   </div><div>${b.upiQr?`<div class="upiqr" style="width:min(100%,260px)"><img src="${b.upiQr}" alt="Your UPI QR code"></div>${b.upiSample?`<p class="err" style="text-align:center;margin-top:10px">Sample QR for demos only. It is not linked to a bank account. Replace it with the restaurant's own QR.</p>`:`<p class="hint" style="text-align:center;margin-top:10px">This is what guests see.</p>`}`:`<div class="upiph">${ic('qr')}<p style="margin-top:8px">Your QR code preview appears here</p></div>`}</div></div></div>
+  <div class="card"><h3>Dine-in location check</h3><p class="muted small" style="margin:4px 0">When on, a dine-in order is accepted only if the guest's phone is inside the radius. Guests are asked for location permission once.</p>${sw('locCheck','Require location check','Optional. Off by default.')}<div class="grid g3" style="gap:12px;margin-top:8px">${F('b8','Restaurant latitude','lat','number')}${F('b9','Restaurant longitude','lng','number')}${F('b10','Allowed radius (metres)','radius','number')}</div></div>
+  <div class="card"><h3>Your agency details</h3><p class="muted small" style="margin:4px 0 12px">Shown in the footer and on the Get Started section of the landing page.</p><div class="grid g3" style="gap:12px">${F('b11','Business name','agencyName')}${F('b12','Phone','agencyPhone')}${F('b13','Email','agencyEmail')}</div></div>
+  <div class="card"><h3>Demo data</h3><p class="muted small" style="margin:4px 0 12px">Reset restores the sample restaurant, menu, tables, 5 weeks of order history and these settings.</p><button class="btn btn-danger" data-act="demo-reset">${ic('refresh','ic-sm')}Reset demo data</button></div>`}
+
+/* ===== integrations page ===== */
+function viewIntegrations(){
+  const last=S.orders[S.orders.length-1],st=integStatus();
+  const req=[['Database and API','This demo keeps data in your browser. Production uses Supabase (or similar) so every device shares one live order list.','Needed'],['n8n instance','Cloud or self-hosted. Hosts the three workflows below.','Needed'],['Google Sheets','A Google credential in n8n and one spreadsheet with the eleven columns.','Needed'],['WhatsApp Business API','A provider such as Meta Cloud API, Twilio or 360dialog, with approved templates. Offers need opt-in and approved promotional templates.','Needed'],['Payment gateway','Razorpay, Cashfree or PhonePe, with server-side confirmation before an order is marked Paid.','Needed'],['Staff login','Email login with kitchen and owner roles.','Needed']];
+  return `<section class="band-dark" style="padding-block:36px"><div class="wrap"><span class="eyebrow">Automation architecture</span><h1 style="font-size:clamp(30px,5vw,48px);margin-top:10px">How every order flows through n8n</h1><p style="color:var(--on-dark-2);margin-top:12px;max-width:62ch">The app saves the order, then n8n fans it out to the kitchen, the Google Sheet and the guest's WhatsApp. This page is the proposed design.</p></div></section>
+  <section class="wrap" style="padding-block:28px 70px;display:grid;gap:20px">
+   <div class="card"><h3>End to end</h3><div class="chain" style="margin-top:14px">${['Guest scans QR','Digital menu','Selects and customises','Submits order','Backend validates and saves','Kitchen notified','Owner dashboard updates','Sheet row added','WhatsApp confirmation','Kitchen updates status','Guest sees live progress'].map((s,i,a)=>`<span class="s">${s}</span>${i<a.length-1?`<span class="a">${ic('arrow','ic-sm')}</span>`:''}`).join('')}</div></div>
+   <div class="grid g3">
+    <div class="card"><span class="pill info">Workflow 1</span><h3 style="margin:10px 0">New order</h3><div class="wf">${[['bolt','Webhook trigger','Receives order.created from the app.'],['shield','Validate','Checks totals, table and opt-in, drops duplicates.'],['sheet','Google Sheets: append row','Writes the eleven columns.'],['bell','Notify kitchen','Pushes to the kitchen screen or a staff phone.'],['chat','WhatsApp confirmation','Sent only if the guest opted in.'],['send','Respond','Returns the order number to the app.']].map(n=>`<div class="n"><i>${ic(n[0],'ic-sm')}</i><div><b class="small">${n[1]}</b><div class="xs muted">${n[2]}</div></div></div>`).join('')}</div></div>
+    <div class="card"><span class="pill info">Workflow 2</span><h3 style="margin:10px 0">Status changed</h3><div class="wf">${[['bolt','Webhook trigger','Receives order.status_changed.'],['workflow','Switch on status','Cooking, Ready or Completed.'],['chat','WhatsApp update','Uses the template for that status.'],['sheet','Update Sheet row','Keeps payment and status current.']].map(n=>`<div class="n"><i>${ic(n[0],'ic-sm')}</i><div><b class="small">${n[1]}</b><div class="xs muted">${n[2]}</div></div></div>`).join('')}</div></div>
+    <div class="card"><span class="pill info">Workflow 3</span><h3 style="margin:10px 0">Weekly offer</h3><div class="wf">${[['clock','Schedule trigger','Once a week, at an hour you choose.'],['sheet','Read Sheet','Customers from the last 30 days.'],['shield','Filter','Opted in, no STOP, not messaged this week.'],['chat','WhatsApp template','Sends in small batches with a test first.'],['check','Log','Records the campaign so the weekly limit holds.']].map(n=>`<div class="n"><i>${ic(n[0],'ic-sm')}</i><div><b class="small">${n[1]}</b><div class="xs muted">${n[2]}</div></div></div>`).join('')}</div></div></div>
+   <div class="grid g2"><div class="card"><h3>Event the app sends to n8n</h3><p class="muted small" style="margin:4px 0 12px">Real payload from the latest order in this demo.</p><pre>${esc(JSON.stringify({event:'order.created',data:last?orderPayload(last):{}},null,2))}</pre></div>
+    <div class="card"><h3>Connection status</h3><div class="status-dot ${st[0]}" style="margin-top:10px">n8n webhook: ${st[1]}</div><p class="muted small" style="margin-top:6px">${st[2]}</p><p class="small" style="margin-top:12px">To connect one, open Owner, then Google Sheets or WhatsApp, then Configure integration.</p><a class="btn btn-dark btn-sm" style="margin-top:14px" href="#owner-sheets">Open integration settings</a></div></div>
+   <div class="card"><h3>What is needed to go live</h3><div class="tbl-wrap" style="margin-top:10px"><table class="resp"><thead><tr><th>Item</th><th>Why</th><th>In this demo</th></tr></thead><tbody>${req.map(r=>`<tr><td data-l="Item"><b>${r[0]}</b></td><td data-l="Why">${r[1]}</td><td data-l="In this demo"><span class="pill warn">Not connected</span></td></tr>`).join('')}</tbody></table></div></div>
+   <div class="card"><h3>Safety rules built in</h3><ul class="small" style="margin:10px 0 0;padding-left:20px;display:grid;gap:6px"><li>A payment is never shown as Paid until the restaurant marks it or a gateway confirms it.</li><li>WhatsApp offers go only to customers who opted in, with a STOP option, at most once a week, and a test message first.</li><li>Dine-in orders can require the guest to be inside the restaurant.</li><li>Kitchen accounts cannot see revenue or change the menu.</li></ul></div></section>`}
+/* ===== orders: create + place ===== */
+function createOrder(f,lines){
+  const T=totals(lines,f.type,S.brand),now=new Date().toISOString();
+  const o={id:'DG'+(++S.nextNum),ts:now,type:f.type,table:f.type==='dine-in'?S.table:null,name:f.name.trim(),phone:p10(f.phone),address:f.type==='delivery'?f.address.trim():'',pickup:f.type==='takeaway'?f.pickup:'',
+    items:lines,note:f.note.trim(),sub:T.sub,tax:T.tax,fee:T.fee,total:T.total,pay:f.pay,payStatus:'Pending',status:'Received',times:{Received:now},rush:false,optUpdates:!!f.optUpdates,optPromo:!!f.optPromo};
+  S.orders.push(o);S.lastOrderId=o.id;
+  emit('order.created',orderPayload(o));waLog(o,'Order confirmation',fill(S.wa.tpl.confirm,o));save();return o}
+function validateOrder(){
+  const f=U.form,e={};
+  if(!U.cart.length)e.cart='Your cart is empty.';
+  if(f.name.trim().length<2)e.name='Enter your name.';
+  if(!phoneOk(f.phone))e.phone='Enter a valid 10-digit mobile number.';
+  if(f.type==='dine-in'&&!S.table)e.table='Choose your table.';
+  if(f.type==='delivery'&&f.address.trim().length<10)e.address='Enter the full delivery address (at least 10 characters).';
+  if(!S.brand.open)e.closed='The restaurant is closed right now. Orders open at '+S.brand.hours.split('–')[0].trim()+'.';
+  return e}
+async function placeOrder(skipLoc){
+  if(U.placing)return;
+  U.errors=validateOrder();U.locMsg='';
+  if(Object.keys(U.errors).length){render();return}
+  U.placing=true;render();
+  if(S.brand.locCheck&&U.form.type==='dine-in'&&!U.locOverride&&!skipLoc){
+    const g=await geo();
+    if(!g.ok){U.placing=false;U.locMsg=g.why==='far'?'You appear to be outside the restaurant. Dine-in orders can only be placed from inside. Please order takeaway or delivery instead.':'We could not confirm your location. Allow location access and try again. Dine-in orders must be placed from inside the restaurant.';render();return}}
+  await sleep(750);
+  const o=createOrder({...U.form},cartLines());
+  U.placing=false;U.cart=[];U.placedId=o.id;U.modal=o.pay==='UPI'?'pay':'placed';U.errors={};render()}
+function sampleOrder(){
+  const pick=n=>S.menu.find(m=>m.name===n&&m.avail)||S.menu.find(m=>m.avail);
+  const hk=pick('Hakka Noodles'),pt=pick('Paneer Tikka'),ml=pick('Mango Lassi');
+  const op=hk.opts.filter(x=>x.n==='Remove capsicum'||x.n==='Extra sauce');
+  const lines=[{itemId:hk.id,name:hk.name,qty:1,unit:hk.price+sum(op,x=>x.p),opts:op.map(x=>x.n)},{itemId:pt.id,name:pt.name,qty:1,unit:pt.price,opts:[]},{itemId:ml.id,name:ml.name,qty:2,unit:ml.price,opts:[]}];
+  if(!S.table)S.table=(S.tables.find(t=>t.n===5)||S.tables[0]||{n:1}).n;
+  const o=createOrder({type:'dine-in',name:'Anita Sharma',phone:'9000000099',pickup:'',address:'',pay:'UPI',note:'Please serve the starter first.',optUpdates:true,optPromo:true},lines);
+  return o}
+function markDemo(i){S.demo.done[i]=true;save()}
+
+/* ===== overlays ===== */
+function scrim(inner,wide){return `<div class="scrim" data-act="close-modal" data-scrim><div class="sheet ${wide?'wide':''}" role="dialog" aria-modal="true">${inner}</div></div>`}
+const sheetHead=(t,id)=>`<div class="sheet-h"><h2 ${id?`id="${id}"`:''}>${t}</h2><button class="iconbtn" data-act="close-modal" aria-label="Close">${ic('x')}</button></div>`;
+function tablePick(){return scrim(sheetHead('Choose your table')+`<div class="sheet-b"><p class="muted small">In a real restaurant the QR on the table sets this for you.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px">${S.tables.slice().sort((a,b)=>a.n-b.n).map(t=>`<button class="btn ${S.table===t.n?'btn-gold':'btn-line'}" data-act="pick-table" data-n="${t.n}">Table ${t.n}</button>`).join('')}</div><button class="btn btn-line" data-act="pick-table" data-n="">No table (takeaway or delivery)</button></div>`)}
+function csvSheet(){return scrim(sheetHead('Export orders as CSV')+`<div class="sheet-b"><p class="muted small">${U.csvCount} orders · same eleven columns as the Google Sheet. If your browser blocks the download, copy the text and paste it into a sheet.</p><textarea id="csvT" readonly style="min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:pre">${esc(U.csv)}</textarea></div><div class="sheet-f row"><button class="btn btn-gold" data-act="csv-copy">${ic('copy','ic-sm')}Copy CSV</button><button class="btn btn-dark" data-act="csv-dl">${ic('download','ic-sm')}Download .csv</button></div>`,true)}
+function qrSheet(){return scrim(sheetHead('Printable QR · Table '+U.qrN)+`<div class="sheet-b" style="justify-items:center">${U.qrImg?`<img src="${U.qrImg}" alt="Printable QR card for table ${U.qrN}" style="width:min(100%,340px);border-radius:14px;box-shadow:var(--shadow)"><p class="hint" style="text-align:center">Print at A5 or A6. If Download is blocked in your browser, press and hold the image to save it.</p>`:`<div class="banner bad">The QR library could not load (are you offline?). Reconnect and try again.</div>`}</div>${U.qrImg?`<div class="sheet-f"><button class="btn btn-gold btn-block" data-act="qr-dl">${ic('download','ic-sm')}Download PNG</button></div>`:''}`)}
+function optsToText(o){return o.map(x=>x.n+(x.p?' +'+x.p:'')).join('\n')}
+function editSheet(){const e=U.edit,er=U.editErr||{};
+  return scrim(sheetHead(e.id?'Edit dish':'Add dish')+`<div class="sheet-b">
+   <div class="field"><label for="en">Dish name</label><input id="en" data-bind="U.edit.name" value="${esc(e.name)}" class="${er.name?'invalid':''}">${er.name?`<span class="err">${er.name}</span>`:''}</div>
+   <div class="grid g2" style="gap:12px"><div class="field"><label for="ec">Category</label><select id="ec" data-bind="U.edit.cat">${CATS.map(c=>`<option ${e.cat===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label for="ep">Price (₹)</label><input id="ep" type="number" min="1" data-bind="U.edit.price" value="${esc(e.price)}" class="${er.price?'invalid':''}">${er.price?`<span class="err">${er.price}</span>`:''}</div></div>
+   <div class="stack"><div class="lbl">Type</div><div class="seg"><button type="button" data-act="edit-veg" data-v="1" aria-pressed="${e.veg}"><span class="vd"></span>Vegetarian</button><button type="button" data-act="edit-veg" data-v="0" aria-pressed="${!e.veg}"><span class="vd nv"></span>Non-vegetarian</button></div></div>
+   <div class="field"><label for="ed">Description</label><textarea id="ed" data-bind="U.edit.desc">${esc(e.desc)}</textarea></div>
+   <div class="field"><label for="eo">Customisation options</label><textarea id="eo" data-bind="U.edit.optsText" placeholder="One per line, for example:&#10;Remove capsicum&#10;Extra sauce +10">${esc(e.optsText)}</textarea><span class="hint">Add +price for paid extras. Leave blank for none.</span></div>
+   <div class="stack"><div class="lbl">Photo</div><div class="row"><img src="${e.img||artUri(e.kind,e.color)}" alt="" style="width:96px;height:72px;border-radius:12px;object-fit:cover"><div class="stack" style="gap:8px"><label class="btn btn-line btn-sm" for="imgFile" style="cursor:pointer">${ic('image','ic-sm')}Upload photo</label><input id="imgFile" type="file" accept="image/*" class="sr">${e.img?`<button class="btn btn-line btn-sm" data-act="edit-photo-clear">Remove photo</button>`:''}</div></div>${U.imgErr?`<span class="err">${U.imgErr}</span>`:`<span class="hint">Photos are resized to save space. Until you upload one, a styled placeholder is shown.</span>`}</div></div>
+   <div class="sheet-f"><button class="btn btn-gold btn-block" data-act="edit-save">Save dish</button></div>`)}
+function confirmSheet(){const c=U.confirm;return scrim(sheetHead(esc(c.title))+`<div class="sheet-b"><p>${esc(c.body)}</p></div><div class="sheet-f row"><button class="btn btn-danger" data-act="confirm-yes">${esc(c.label)}</button><button class="btn btn-line" data-act="close-modal">Cancel</button></div>`)}
+function cfgSheet(){
+  const k=U.cfg.k,st=integStatus();
+  const steps=k==='sheets'?['Create a Google Sheet with the eleven column headings: Date, Time, Order Number, Table Number, Items, Customisations, Quantity, Total Amount, Order Type, Payment Status, Customer Phone.','In n8n, add a Webhook node (POST) and copy its production URL.','Add a Google Sheets node set to Append Row and map each field from the order payload.','Paste the webhook URL below and send a test event.','Activate the workflow in n8n.']
+   :['Get WhatsApp Business API access through Meta Cloud API or a provider such as Twilio or 360dialog.','Submit message templates for approval: order confirmation, status update and promotional offer.','In n8n, add a WhatsApp node after the Webhook node and select the approved template.','Paste the webhook URL below and send a test event.','Add an inbound workflow that treats STOP as an opt-out and updates your customer list.'];
+  return scrim(sheetHead(k==='sheets'?'Configure Google Sheets':'Configure WhatsApp')+`<div class="sheet-b">
+   <div class="banner warn">${ic('shield')}<span>Nothing is connected yet. Saving a webhook does not prove that Sheets or WhatsApp work. Confirm the result in n8n's execution log.</span></div>
+   <ol class="steps">${steps.map(s=>`<li><span class="small">${s}</span></li>`).join('')}</ol>
+   <div class="field"><label for="wh">n8n webhook URL</label><input id="wh" type="url" data-bind="S.integ.webhook" data-rerender value="${esc(S.integ.webhook)}" placeholder="https://your-n8n.example/webhook/dineflow"><span class="hint">One webhook receives every event (new order, status change, campaign). Do not paste secrets or API keys here; keep those inside n8n credentials.</span></div>
+   ${k==='whatsapp'?`<div class="field"><label for="wp">WhatsApp provider</label><select id="wp" data-bind="S.wa.provider">${['Meta WhatsApp Cloud API','Twilio','360dialog','Other'].map(p=>`<option ${S.wa.provider===p?'selected':''}>${p}</option>`).join('')}</select></div>`:''}
+   <div class="row"><button class="btn btn-dark" data-act="integ-test" ${U.cfgBusy?'disabled':''}>${U.cfgBusy?'Sending…':'Send test event'}</button><span class="status-dot ${st[0]}">${st[1]}</span></div>${U.cfgMsg?`<p class="small">${esc(U.cfgMsg)}</p>`:''}</div><div class="sheet-f"><button class="btn btn-gold btn-block" data-act="close-modal">Done</button></div>`,true)}
+function overlays(){
+  let h='';
+  switch(U.modal){case 'item':h=itemSheet();break;case 'cart':h=cartSheet();break;case 'placed':h=placedSheet();break;case 'pay':h=paySheet();break;case 'tablepick':h=tablePick();break;case 'csv':h=csvSheet();break;case 'qr':h=qrSheet();break;case 'edit':h=editSheet();break;case 'confirm':h=confirmSheet();break;case 'cfg':h=cfgSheet();break}
+  if(U.toast)h+=`<div class="toast ${U.modal?'top':''}" role="status">${esc(U.toast)}</div>`;return h}
+
+
+function paySheet(){
+  const o=findOrder(U.placedId);if(!o)return'';const b=S.brand;
+  const trackBtn=`<button class="btn btn-line btn-block" data-act="track-placed">Track my order ${ic('arrow','ic-sm')}</button>`;
+  if(o.payStatus==='Paid')return scrim(sheetHead('Payment confirmed')+`<div class="sheet-b" style="text-align:center;justify-items:center;padding:28px 22px"><div style="width:68px;height:68px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center">${ic('check')}</div><h2 style="font-size:26px">Payment received</h2><p class="muted">${esc(b.name)} has verified your payment of <b class="num">${inr(o.total)}</b> for order #${o.id}.</p>${trackBtn}</div>`);
+  if(o.payClaim)return scrim(sheetHead('Payment pending verification')+`<div class="sheet-b" style="text-align:center;justify-items:center;padding:28px 22px"><div style="width:68px;height:68px;border-radius:50%;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center">${ic('clock')}</div><h2 style="font-size:26px">Thank you. We are checking your payment.</h2>
+   <div style="font:700 34px/1 var(--f-display);color:var(--gold-deep)">#${o.id}</div><div class="amt" style="font-size:28px">${inr(o.total)}</div>
+   <p class="muted small">Restaurant staff confirm the payment in their UPI app. Your order is already with the kitchen. This screen will not say Paid until the restaurant has verified it.</p>
+   <div class="banner info" style="text-align:left">${ic('shield')}<span>If the money left your account but the status does not change, show this screen and your UPI transaction ID to the staff.</span></div>${trackBtn}</div>`);
+  const hasQR=!!b.upiQr;
+  return scrim(sheetHead('Pay with UPI','pysh')+`<div class="sheet-b" style="justify-items:stretch">
+   <div style="text-align:center"><div class="muted small">Order #${o.id} · ${esc(b.name)}</div><div class="muted small" style="margin-top:8px">Total payable</div><div class="amt">${inr(o.total)}</div></div>
+   ${hasQR?`<div class="upiqr"><img src="${b.upiQr}" alt="${esc(b.name)} UPI QR code. Scan to pay ${inr(o.total)}"></div>${b.upiSample?`<p class="err" style="text-align:center">Demo only: this is a sample QR, not a real payment account.</p>`:''}`
+    :`<div class="upiph">${ic('qr')}<p style="margin-top:8px"><b>The restaurant has not added its UPI QR yet.</b><br>Please pay at the counter, or ask the staff for their QR code.</p></div>`}
+   <p class="small" style="text-align:center;font-weight:600">Scan with Google Pay, PhonePe, Paytm or any UPI app</p>
+   ${b.upiId?`<div class="upirow"><div style="min-width:0"><div class="xs muted">${esc(b.upiName||'UPI ID')}</div><code>${esc(b.upiId)}</code></div><button class="btn btn-line btn-sm" data-act="copy-upi">${ic('copy','ic-sm')}Copy</button></div>`:''}
+   <ol class="steps"><li><span class="small">Open any UPI app and scan the QR code${b.upiId?' or enter the UPI ID':''}.</span></li><li><span class="small">Enter exactly <b class="num">${inr(o.total)}</b> and add <b>${o.id}</b> as the note.</span></li><li><span class="small">Pay, then come back and tap "I've Completed Payment".</span></li></ol>
+   ${U.payErr?`<p class="err">${U.payErr}</p>`:''}</div>
+   <div class="sheet-f stack" style="gap:10px"><button class="btn btn-gold btn-block" data-act="pay-claim" ${hasQR||b.upiId?'':'disabled'}>${ic('check','ic-sm')}I've Completed Payment</button><p class="hint" style="text-align:center">Your order stays Pending until the restaurant verifies the payment.</p></div>`)}
+function readQR(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=900,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+/* ===== render ===== */
+const qrCache={};
+function paintQR(){document.querySelectorAll('[data-qr]').forEach(el=>{const n=el.dataset.qr,u=qrUrl(n);let src=qrCache[u];if(!src){const c=qrCanvas(u,180);if(c){src=c.toDataURL();qrCache[u]=src}}el.innerHTML=src?`<img src="${src}" alt="QR code for table ${n}">`:'<span class="xs muted" style="text-align:center">QR needs the internet to load its library</span>'})}
+function render(){
+  const r=route(),ae=document.activeElement,aid=ae&&ae.id,ss=ae&&ae.selectionStart,se=ae&&ae.selectionEnd,sy=window.scrollY,sb=document.querySelector('.sheet-b'),sbt=sb?sb.scrollTop:0;
+  let v;
+  if(r==='home')v=viewHome();else if(r==='demo')v=viewDemo();else if(r==='menu')v=viewMenu();else if(r==='track')v=viewTrack();else if(r==='kitchen')v=viewKitchen();else if(r==='integrations')v=viewIntegrations();else v=viewOwner(r);
+  document.getElementById('app').innerHTML=header(r)+'<main id="main">'+v+'</main>'+footer()+overlays();
+  if(U._top){window.scrollTo(0,0);U._top=false}else window.scrollTo(0,sy);
+  const nb=document.querySelector('.sheet-b');if(nb&&sbt&&U._lm===U.modal)nb.scrollTop=sbt;U._lm=U.modal;
+  if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{el.setSelectionRange(ss,se)}catch(e){}}}
+  const hd=document.querySelector('.top');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');
+  document.body.style.overflow=U.modal?'hidden':'';
+  paintQR()}
+
+/* ===== actions ===== */
+function readImage(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=640,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+const KIND={Starters:['kebab','#D98A3D'],'Main Course':['curry','#C9783A'],Chinese:['noodles','#D9A441'],Indian:['curry','#D6652B'],Beverages:['drink','#F2B13A'],Desserts:['sweet','#E7A6B5']};
+function closeModal(){U.modal=null;U.item=null;U.locMsg='';U.cfgMsg='';U.confirm=null;render()}
+function setRole(r){S.session.role=r;save();render()}
+function ask(title,body,label,fn){U.confirm={title,body,label,fn};U.modal='confirm';render()}
+const ACT={
+ go:el=>go(el.dataset.to),
+ scrollto:el=>{const t=document.getElementById(el.dataset.id);if(t)t.scrollIntoView({behavior:'smooth'})},
+ 'close-modal':closeModal,
+ login:el=>setRole(el.dataset.role),'login-stay':el=>{setRole(el.dataset.role);toast('Demo role: '+roleName[el.dataset.role])},
+ logout:()=>{S.session.role=null;save();render()},
+ cat:el=>{U.cat=el.dataset.c;render()},'clear-search':()=>{U.q='';render()},
+ 'change-table':()=>{U.modal='tablepick';render()},
+ 'pick-table':el=>{S.table=el.dataset.n?+el.dataset.n:null;save();U.modal=null;render()},
+ 'open-item':el=>{U.item={id:el.dataset.id,sel:[],qty:1};U.modal='item';render()},
+ opt:el=>{const n=el.dataset.n,s=U.item.sel,i=s.indexOf(n);if(i>=0)s.splice(i,1);else s.push(n);render()},
+ isq:el=>{U.item.qty=Math.min(20,Math.max(1,U.item.qty+ +el.dataset.d));render()},
+ 'add-cart':()=>{const m=S.menu.find(x=>x.id===U.item.id),opts=m.opts.filter(o=>U.item.sel.includes(o.n)),key=m.id+'|'+opts.map(o=>o.n).sort().join(','),ex=U.cart.find(c=>c.key===key);
+   if(ex)ex.qty+=U.item.qty;else U.cart.push({key,itemId:m.id,name:m.name,price:m.price,opts,qty:U.item.qty});
+   U.modal=null;U.item=null;toast(m.name+' added to your cart.');render()},
+ 'open-cart':()=>{U.modal='cart';U.errors={};U.locMsg='';render()},
+ cq:el=>{const c=U.cart[+el.dataset.i];c.qty+=+el.dataset.d;if(c.qty<=0)U.cart.splice(+el.dataset.i,1);if(!U.cart.length)U.modal=null;render()},
+ 'set-type':el=>{U.form.type=el.dataset.t;U.errors={};U.locMsg='';render()},
+ 'set-pay':el=>{U.form.pay=el.dataset.p;render()},
+ place:()=>placeOrder(),
+ 'loc-override':()=>{U.locOverride=true;U.locMsg='';placeOrder(true)},
+ 'track-placed':()=>{U.modal=null;go('track')},
+ kf:el=>{U.kf=el.dataset.f;render()},advance:el=>advance(el.dataset.id),
+ rush:el=>{const o=findOrder(el.dataset.id);o.rush=!o.rush;save();render()},
+ 'track-pick':el=>{S.lastOrderId=el.dataset.id;U.trackErr='';U.trackQ='';save();render()},
+ 'pay-toggle':el=>{const o=findOrder(el.dataset.id);o.payStatus=o.payStatus==='Paid'?'Pending':'Paid';emit('order.payment_changed',orderPayload(o));save();toast('Order '+o.id+' marked '+o.payStatus+'.');render()},
+ 'of-clear':()=>{U.of={q:'',date:'',status:'All',pay:'All',limit:25};render()},'of-more':()=>{U.of.limit+=25;render()},
+ csv:()=>{const r=route(),list=r==='owner-orders'?filteredOrders():S.orders.slice().sort((a,b)=>a.ts.localeCompare(b.ts));U.csv=toCSV(csvRows(list));U.csvCount=list.length;U.modal='csv';render()},
+ 'csv-copy':()=>{const t=document.getElementById('csvT');const fb=()=>{if(t){t.select();toast('Press Ctrl+C or long-press Copy to copy the selected text.')}};
+   try{navigator.clipboard.writeText(U.csv).then(()=>toast('CSV copied to the clipboard.'),fb)}catch(e){fb()}},
+ 'csv-dl':()=>{download('orders-'+todayKey()+'.csv',['﻿'+U.csv],'text/csv;charset=utf-8');toast('Download started. If nothing happens, use Copy CSV.')},
+ 'menu-add':()=>{U.edit={id:null,name:'',cat:'Starters',price:'',veg:true,desc:'',optsText:'',img:null,kind:'kebab',color:'#D98A3D'};U.editErr={};U.imgErr='';U.modal='edit';render()},
+ 'menu-edit':el=>{const m=S.menu.find(x=>x.id===el.dataset.id);U.edit={id:m.id,name:m.name,cat:m.cat,price:m.price,veg:m.veg,desc:m.desc,optsText:optsToText(m.opts),img:m.img,kind:m.kind,color:m.color};U.editErr={};U.imgErr='';U.modal='edit';render()},
+ 'menu-toggle':el=>{const m=S.menu.find(x=>x.id===el.dataset.id);m.avail=!m.avail;save();toast(m.name+(m.avail?' is available again.':' is marked sold out.'));render()},
+ 'menu-del':el=>{const m=S.menu.find(x=>x.id===el.dataset.id);ask('Delete this dish?','Remove "'+m.name+'" from the menu? Past orders keep their records.','Delete dish',()=>{S.menu=S.menu.filter(x=>x.id!==m.id);save();toast(m.name+' deleted.')})},
+ 'edit-veg':el=>{U.edit.veg=el.dataset.v==='1';render()},'edit-photo-clear':()=>{U.edit.img=null;render()},
+ 'edit-save':()=>{const e=U.edit,er={};if(e.name.trim().length<2)er.name='Enter a dish name.';if(!(+e.price>0))er.price='Enter a price above 0.';U.editErr=er;
+   if(Object.keys(er).length){render();return}
+   const opts=e.optsText.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)\s*\+\s*₹?\s*(\d+)$/);return m?{n:m[1].trim(),p:+m[2]}:{n:s,p:0}});
+   const k=KIND[e.cat]||KIND.Starters;
+   if(e.id){const m=S.menu.find(x=>x.id===e.id);Object.assign(m,{name:e.name.trim(),cat:e.cat,price:Math.round(+e.price),veg:e.veg,desc:e.desc.trim(),opts,img:e.img})}
+   else S.menu.push({id:'m'+Date.now(),name:e.name.trim(),cat:e.cat,price:Math.round(+e.price),veg:e.veg,desc:e.desc.trim()||'Freshly prepared.',kind:k[0],color:k[1],avail:true,opts,img:e.img});
+   save();U.modal=null;U.edit=null;toast('Dish saved.');render()},
+ 'confirm-yes':()=>{const f=U.confirm.fn;U.confirm=null;U.modal=null;f();render()},
+ 'table-del':el=>{const n=+el.dataset.n;ask('Delete table '+n+'?','Its QR code will stop pointing to a valid table.','Delete table',()=>{S.tables=S.tables.filter(t=>t.n!==n);if(S.table===n)S.table=null;save();toast('Table '+n+' deleted.')})},
+ 'qr-open':el=>{U.qrN=+el.dataset.n;U.qrImg=printableQR(U.qrN);U.modal='qr';render()},
+ 'qr-dl':()=>{try{const a=document.createElement('a');a.href=U.qrImg;a.download='table-'+U.qrN+'-qr.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}toast('Download started. If nothing happens, press and hold the image to save it.')},
+ 'qr-scan':el=>{S.table=+el.dataset.n;save();toast('Scanned Table '+S.table+'. Showing the guest menu.');go('menu')},
+ 'cfg-open':el=>{U.cfg={k:el.dataset.k};U.cfgMsg='';U.modal='cfg';render()},
+ 'integ-test':async()=>{const u=S.integ.webhook.trim();if(!/^https?:\/\//i.test(u)){U.cfgMsg='Paste a full n8n webhook URL that starts with https://';render();return}
+   U.cfgBusy=true;U.cfgMsg='';render();
+   try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'test.ping',data:{from:'DineFlow demo',at:new Date().toISOString()}})});
+     if(r.ok){S.integ.state='ok';U.cfgMsg='n8n accepted the test event (HTTP '+r.status+'). Check the execution in n8n to confirm the Sheet or WhatsApp step ran.'}else{S.integ.state='saved';U.cfgMsg='The webhook answered with HTTP '+r.status+'. Check that the workflow is active and the URL is the production one.'}}
+   catch(e){S.integ.state='saved';U.cfgMsg='Could not reach the webhook. It may be offline, blocked by this page, or missing CORS headers.'}
+   U.cfgBusy=false;save();render()},
+ 'wa-campaign':()=>{if(nextCampaign()){toast('Weekly limit reached. Only one promotional campaign a week.');return}const aud=waAudience();if(!aud.length){toast('No opted-in customers to send to.');return}
+   S.wa.campaigns.unshift({ts:new Date().toISOString(),text:withStop(U.campText),count:aud.length});S.integ.log.unshift({ts:new Date().toISOString(),event:'campaign.requested',id:'',res:'Demo mode: not sent (no n8n webhook configured).'});save();toast('Simulated. No WhatsApp message was sent to '+aud.length+' customers.');render()},
+ 'wa-stop':el=>{const p=el.dataset.p,i=S.wa.optouts.indexOf(p);if(i>=0)S.wa.optouts.splice(i,1);else S.wa.optouts.push(p);save();toast(i>=0?'Customer opted in again.':'STOP received. Customer removed from offers.');render()},
+ toggle:el=>{const [o,k]=getRef(el.dataset.path);o[k]=!o[k];if(el.dataset.path.startsWith('S.'))save();render()},
+ 'demo-go':el=>{markDemo(+el.dataset.i);if(el.dataset.role)S.session.role=S.session.role==='owner'?'owner':el.dataset.role;if(el.dataset.role==='owner')S.session.role='owner';save();go(el.dataset.to)},
+ 'demo-scan':el=>{S.table=5;markDemo(+el.dataset.i);toast('Scanned Table 5. Showing the guest menu.');go('menu')},
+ 'demo-sample':el=>{const o=sampleOrder();if(el.dataset.i!=null&&el.dataset.i!=='')markDemo(+el.dataset.i);else markDemo(3);toast('Sample order '+o.id+' placed for Table '+o.table+'. Open the kitchen next.');render()},
+ 'demo-tick':el=>{const i=+el.dataset.i;S.demo.done[i]=!S.demo.done[i];save();render()},
+ 'demo-clear':()=>{S.demo.done={};save();render()},
+ 'demo-reset':()=>ask('Reset all demo data?','This restores the sample restaurant, menu, tables, order history and settings. Your changes will be lost.','Reset everything',()=>{const role=S.session.role;S=seedState();S.session.role=role;initU();U.campText=S.wa.tpl.promo;save();toast('Demo data reset.')}),
+ 'lead-again':()=>{U.leadOk=false;render()},
+ 'pay-open':el=>{U.placedId=el.dataset.id;U.payErr='';U.modal='pay';render()},
+ 'pay-claim':()=>{const o=findOrder(U.placedId);if(!o||o.payStatus==='Paid')return;o.payClaim=new Date().toISOString();emit('order.payment_claimed',orderPayload(o));save();toast('Thanks. The restaurant will verify your payment.');render()},
+ 'copy-upi':()=>{const t=S.brand.upiId;try{navigator.clipboard.writeText(t).then(()=>toast('UPI ID copied.'),()=>toast('Press and hold the UPI ID to copy it.'))}catch(e){toast('Press and hold the UPI ID to copy it.')}},
+ 'verify-pay':el=>{const o=findOrder(el.dataset.id);ask('Verify payment for #'+o.id+'?','Open your UPI app or bank statement and confirm that '+inr(o.total)+' arrived from '+o.name+' (+91 '+o.phone+'). Only mark it Paid if you can see the money. Customers pressing "I\'ve Completed Payment" is not proof.','Yes, money received',()=>{o.payStatus='Paid';o.payVerifiedAt=new Date().toISOString();emit('order.payment_verified',orderPayload(o));save();toast('Order '+o.id+' marked Paid.')})},
+ 'verify-list':()=>{U.of={q:'',date:'',status:'All',pay:'Needs verification',limit:25};go('owner-orders')},
+ 'upi-clear':()=>{S.brand.upiQr='';S.brand.upiSample=false;save();toast('UPI QR removed.');render()},
+ 'upi-sample':()=>{const c=qrCanvas('upi://pay?pa='+encodeURIComponent(S.brand.upiId||'demo@upi')+'&pn='+encodeURIComponent(S.brand.upiName||'Demo')+'&cu=INR',400);if(!c){U.upiErr='The QR library could not load. Check your internet connection.';render();return}S.brand.upiQr=c.toDataURL('image/png');S.brand.upiSample=true;U.upiErr='';save();toast('Sample QR added. Replace it with your own before a real client goes live.');render()}
+};
+function getRef(path){const p=path.split('.');let o=p[0]==='S'?S:U;for(let i=1;i<p.length-1;i++)o=o[p[i]];return[o,p[p.length-1]]}
+const SUBMIT={
+ lead:submitLead,
+ 'track-find':()=>{const q=U.trackQ.trim().toUpperCase().replace(/^#/,'');const id=/^DG/.test(q)?q:'DG'+q;const o=findOrder(id);if(!o){U.trackErr='No order found with that number. Check the number on your confirmation.'}else{U.trackErr='';S.lastOrderId=o.id;U.trackQ='';save()}render()},
+ 'table-add':()=>{const t=U.tableNew,nx=Math.max(0,...S.tables.map(x=>x.n))+1,n=t.n===''?nx:Math.round(+t.n),seats=Math.round(+t.seats);
+   if(!(n>0))U.tableErr='Enter a table number above 0.';else if(S.tables.some(x=>x.n===n))U.tableErr='Table '+n+' already exists.';else if(!(seats>0&&seats<=30))U.tableErr='Seats must be between 1 and 30.';
+   else{U.tableErr='';S.tables.push({n,seats});U.tableNew={n:'',seats:seats};save();toast('Table '+n+' added. Its QR code is ready.')}render()},
+ 'wa-test':()=>{if(!phoneOk(U.tester.phone)){U.testErr='Enter a valid 10-digit mobile number.';render();return}U.testErr='';
+   const o=S.orders[S.orders.length-1];S.wa.log.unshift({ts:new Date().toISOString(),to:p10(U.tester.phone),type:'Test message',text:fill(S.wa.tpl[U.tester.tpl],o),res:'Simulated. WhatsApp is not connected, nothing was sent.'});save();toast('Test recorded. Demo mode: no message was sent.');render()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.hasAttribute('data-scrim')&&e.target!==el)return;const f=ACT[el.dataset.act];if(f)f(el,e)});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-act-submit]');if(!f)return;e.preventDefault();const s=SUBMIT[f.dataset.actSubmit];if(s)s()});
+function onBind(e){const t=e.target,p=t.dataset&&t.dataset.bind;if(!p)return;
+  const cs=t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT';
+  if((e.type==='input'&&cs)||(e.type==='change'&&!cs))return;
+  const [o,k]=getRef(p);let v=t.type==='checkbox'?t.checked:t.value;
+  if(t.dataset.type==='num'){if(p==='S.table')v=v===''?null:+v;else{if(v===''||isNaN(+v))return;v=+v}}
+  o[k]=v;
+  if(p==='S.integ.webhook')S.integ.state=v.trim()?'saved':'none';
+  if(p.startsWith('S.'))save();
+  if(t.hasAttribute('data-rerender'))render()}
+document.addEventListener('input',onBind);document.addEventListener('change',onBind);
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='imgFile'||!t.files||!t.files[0])return;const f=t.files[0];
+  if(!/^image\//.test(f.type)){U.imgErr='Choose an image file (JPG, PNG or WebP).';render();return}
+  if(f.size>10*1024*1024){U.imgErr='That image is over 10 MB. Choose a smaller one.';render();return}
+  try{U.edit.img=await readImage(f);U.imgErr=''}catch(err){U.imgErr='That image could not be read. Try another file.'}render()});
+
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='upiFile'||!t.files||!t.files[0])return;const f=t.files[0];
+  if(!/^image\//.test(f.type)){U.upiErr='Choose an image file (JPG, PNG or WebP).';render();return}
+  if(f.size>10*1024*1024){U.upiErr='That image is over 10 MB. Choose a smaller one.';render();return}
+  try{S.brand.upiQr=await readQR(f);S.brand.upiSample=false;U.upiErr='';save();toast('UPI QR saved. Scan it with your own phone to check it.')}catch(err){U.upiErr='That image could not be read. Try another file.'}render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.modal&&U.modal!=='placed')closeModal()});
+window.addEventListener('hashchange',()=>{U.modal=null;U.item=null;U._top=true;render()});
+window.addEventListener('resize',()=>{const hd=document.querySelector('.top');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px')});
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue),prev=new Set(S.orders.map(o=>o.id)),added=n.orders.filter(o=>!prev.has(o.id));
+  const role=S.session.role;S=n;S.session.role=role;
+  if(added.length){U.kflash='New order '+added[added.length-1].id+' just arrived.';setTimeout(()=>{U.kflash=null;render()},8000)}render()}catch(err){}});
+setInterval(()=>{const r=route(),a=document.activeElement;if((r==='kitchen'||r==='track')&&!U.modal&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},30000);
+boot();render();
+</script>
